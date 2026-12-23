@@ -22,3 +22,4 @@
   flex-direction: column;
   gap: 6px;
   }
+  .closet-bar { display: flex; gap: 16px; max-width: 960px; margin: 24px auto 0; padding: 0 16px; }
