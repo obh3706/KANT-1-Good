@@ -1,0 +1,355 @@
+/* =========================
+   헤더 전체 영역
+========================= */
+
+.header {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    padding: 24px 4%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    color: white;
+    z-index: 10;
+}
+
+
+/* =========================
+   YERI 로고
+========================= */
+
+.header-logo {
+    color: white;
+    text-decoration: none;
+
+    font-size: clamp(2.1rem, 3.15vw, 3.35rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1;
+}
+
+
+/* =========================
+   오른쪽 메뉴
+========================= */
+
+.header-menu {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+
+/* 사용 가이드 및 바다 소리 공통 버튼 */
+
+.guide-button,
+.sound-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+
+    border: none;
+    background-color: transparent;
+
+    color: white;
+    font-family: inherit;
+    font-size: 0.953rem;
+    font-weight: 540;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition: color 0.18s;
+}
+
+
+/* 버튼에 마우스를 올렸을 때 */
+
+.guide-button:hover,
+.sound-button:hover {
+    color: #70f4e3;
+}
+
+
+/* 세로 구분선 */
+
+.header-divider {
+    width: 1px;
+    height: 17px;
+    background-color: #e0f5ff60;
+}
+
+
+/* =========================
+   바다 소리 버튼
+========================= */
+
+.sound-button {
+    gap: 10px;
+}
+
+
+/* 음파 아이콘 전체 영역 */
+
+.sound-wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+}
+
+
+/* 음파 막대 공통 디자인 */
+
+.sound-wave span {
+    display: block;
+
+    width: 2px;
+    height: 7px;
+
+    border-radius: 4px;
+    background-color: currentColor;
+}
+
+
+/* 첫 번째 음파 막대 */
+
+.sound-wave span:nth-child(1) {
+    height: 7px;
+    animation-delay: 0s;
+}
+
+
+/* 두 번째 음파 막대 */
+
+.sound-wave span:nth-child(2) {
+    height: 14px;
+    animation-delay: -0.4s;
+}
+
+
+/* 세 번째 음파 막대 */
+
+.sound-wave span:nth-child(3) {
+    height: 20px;
+    animation-delay: -0.75s;
+}
+
+
+/* 네 번째 음파 막대 */
+
+.sound-wave span:nth-child(4) {
+    height: 12px;
+    animation-delay: -0.9s;
+}
+
+
+/* 다섯 번째 음파 막대 */
+
+.sound-wave span:nth-child(5) {
+    height: 5px;
+    animation-delay: -0.13s;
+}
+
+
+/* =========================
+   음파 애니메이션
+========================= */
+
+/* 바다 소리가 재생되면 민트색으로 변경 */
+
+.sound-button[aria-pressed="true"] .sound-wave {
+    color: #70f4e3;
+}
+
+
+/* 바다 소리가 재생되는 동안만 움직이기 */
+
+.sound-button[aria-pressed="true"] .sound-wave span {
+
+    animation-name: wave;
+    animation-duration: 1.1s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+
+    /* 정방향과 역방향으로 번갈아 반복 */
+    animation-direction: alternate;
+}
+
+
+/* 원본 YERI 음파 움직임 */
+
+@keyframes wave {
+
+    0% {
+        transform: scaleY(0.38);
+    }
+
+    50% {
+        transform: scaleY(1);
+    }
+
+    100% {
+        transform: scaleY(0.61);
+    }
+}
+
+
+/* =========================
+   ON / OFF 토글 스위치
+========================= */
+
+.sound-switch {
+    position: relative;
+
+    width: 34px;
+    height: 20px;
+
+    background-color: #bdd8e84f;
+    border: 1px solid #e0f8ff36;
+    border-radius: 20px;
+
+    transition: background-color 0.2s;
+}
+
+
+/* 토글 내부의 원 */
+
+.switch-circle {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+
+    width: 14px;
+    height: 14px;
+
+    background-color: white;
+    border-radius: 50%;
+
+    box-shadow: 0 1px 4px #010f2640;
+    transition: transform 0.25s;
+}
+
+
+/* 바다 소리가 켜졌을 때 */
+
+.sound-switch.on {
+    background-color: #70f4e3;
+}
+
+
+/* 토글 내부 원을 오른쪽으로 이동 */
+
+.sound-switch.on .switch-circle {
+    transform: translateX(14px);
+    background-color: #071d33;
+}
+
+
+/* =========================
+   사용 가이드 안내창
+========================= */
+
+.guide-panel {
+    position: absolute;
+    top: 85px;
+    right: 4%;
+
+    width: 320px;
+    max-width: 90vw;
+    padding: 24px;
+
+    background-color: rgba(5, 30, 49, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+
+    backdrop-filter: blur(15px);
+}
+
+
+.guide-panel h3 {
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+
+.guide-panel p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+
+.guide-panel button {
+    border: none;
+    border-radius: 20px;
+    padding: 8px 18px;
+
+    background-color: #70f4e3;
+    color: #05283d;
+
+    cursor: pointer;
+}
+
+
+/* =========================
+   모바일 반응형
+========================= */
+
+@media (max-width: 768px) {
+
+    .header {
+        padding: 20px 5%;
+    }
+
+    .header-logo {
+        font-size: 1.95rem;
+    }
+
+    .header-menu {
+        gap: 12px;
+    }
+
+    .guide-button,
+    .sound-button {
+        font-size: 12px;
+        gap: 6px;
+    }
+
+    .sound-wave {
+        height: 20px;
+        transform: scale(0.9);
+    }
+
+    .guide-panel {
+        top: 70px;
+        right: 5%;
+    }
+}
+
+
+/* 작은 모바일 화면 */
+
+@media (max-width: 375px) {
+
+    .header-menu {
+        gap: 8px;
+    }
+
+    .header-logo {
+        font-size: 26px;
+    }
+
+    /* 좁은 화면에서도 음파 아이콘 유지 */
+    .guide-button span {
+        display: none;
+    }
+}

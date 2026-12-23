@@ -1,0 +1,119 @@
+import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import "./Header.css";
+
+export default function Header() {
+  // 바다 소리 재생 상태
+  const [소리재생, 소리재생변경] = useState(false);
+
+  // 사용 가이드 표시 상태
+  const [가이드, 가이드변경] = useState(false);
+
+  // 오디오 태그를 직접 참조
+  const 오디오 = useRef(null);
+
+  // 바다 소리 켜기 / 끄기
+  async function 소리변경() {
+    if (소리재생) {
+      // 오디오 일시정지
+      오디오.current.pause();
+      소리재생변경(false);
+    } else {
+      try {
+        // 오디오 재생
+        await 오디오.current.play();
+        소리재생변경(true);
+      } catch (error) {
+        // 재생 실패 시 오류 확인
+        console.log("오디오 재생 오류:", error);
+        소리재생변경(false);
+      }
+    }
+  }
+
+  return (
+    <header className="header">
+      {/* 왼쪽 YERI 로고 */}
+      <Link to="/" className="header-logo">
+        YERI
+      </Link>
+
+      {/* 오른쪽 메뉴 */}
+      <div className="header-menu">
+        {/* 사용 가이드 버튼 */}
+        <button
+          type="button"
+          className="guide-button"
+          onClick={() => 가이드변경(!가이드)}
+          aria-expanded={가이드}
+        >
+          {/* 물음표 아이콘 */}
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9 9a3 3 0 1 1 5 2.2c-1.5 1-2 1.8-2 3" />
+            <circle cx="12" cy="17.5" r="0.7" />
+          </svg>
+
+          <span>사용 가이드</span>
+        </button>
+
+        {/* 세로 구분선 */}
+        <div className="header-divider"></div>
+
+        {/* 바다 소리 버튼 */}
+        <button
+          type="button"
+          className="sound-button"
+          onClick={소리변경}
+          aria-pressed={소리재생}
+        >
+          {/* 음파 아이콘: 세로 막대 5개 */}
+          <div className={`sound-wave ${소리재생 ? "on" : ""}`}>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <span>바다 소리</span>
+
+          {/* ON / OFF 토글 스위치 */}
+          <div className={`sound-switch ${소리재생 ? "on" : ""}`}>
+            <div className="switch-circle"></div>
+          </div>
+        </button>
+      </div>
+
+      {/* =========================
+                바다 소리 오디오 주소 연결
+            ========================= */}
+
+      {/* 아래 src에 오디오 주소를 넣으세요 */}
+      <audio ref={오디오} src="/audio/audio.mp3" loop preload="none" />
+
+      {/* 사용 가이드 조건부 렌더링 */}
+      {가이드 && (
+        <div className="guide-panel">
+          <h3>사용 가이드</h3>
+
+          <p>원하는 옷을 검색해 보세요.</p>
+
+          <p>마음에 들지 않는 옷은 덜어내고, 원하는 옷만 비교해 보세요.</p>
+
+          <button type="button" onClick={() => 가이드변경(false)}>
+            닫기
+          </button>
+        </div>
+      )}
+    </header>
+  );
+}
