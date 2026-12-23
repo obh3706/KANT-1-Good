@@ -1,0 +1,24 @@
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 0 16px;
+    }
+
+  .product {
+  min-width: 0;
+  }
+
+  .product img {
+    width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  }
+
+  .product > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  }
