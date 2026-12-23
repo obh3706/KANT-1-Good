@@ -1,0 +1,66 @@
+.product {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.product img {
+    display: block;
+    width: min(100%, 240px);
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+}
+
+.product .ticket {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 160px;
+    max-width: calc(100% - 16px);
+    box-sizing: border-box;
+    margin-top: -4px;
+    padding: 10px 12px;
+    background-color: #f1f5f8;
+    color: #172230;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    border-radius: 3px;
+    text-align: left;
+}
+
+.product .ticket::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    background-color: #dce3e8;
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+
+.product .name {
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.product .price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    line-height: 1.2;
+}
+
+.product .price span {
+    font-size: 10px;
+}
+
+.product .price strong {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.product .ticket {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}

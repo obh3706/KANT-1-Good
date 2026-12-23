@@ -1,4 +1,4 @@
-import React from 'react'
+import '../styles/ProductCard.css'
 
 export default function ProductCard({item}) {
   return (
@@ -8,7 +8,7 @@ export default function ProductCard({item}) {
 
         <div className="ticket">
             <span className="name">{item.name}</span>
-            <strong>가격 {item.price.toLocaleString()}원</strong>
+            <span className="price"><strong>{item.price.toLocaleString()}원</strong></span>
         </div>
     </div>
   )
