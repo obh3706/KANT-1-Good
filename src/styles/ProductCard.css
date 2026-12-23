@@ -12,6 +12,7 @@
     object-fit: contain;
 }
 
+
 .product .ticket {
     position: relative;
     display: flex;
@@ -63,4 +64,116 @@
 
 .product .ticket {
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+
+/* ----- 원본 디자인에서 추가한 스타일 ----- */
+
+.product {
+    position: relative;
+}
+
+/* 옷 사진: 그림자, 기울기, 마우스를 올렸을 때의 빛 */
+.product img {
+    transform: rotate(var(--rot, 0deg));
+    filter: drop-shadow(1px 6px 0 #010f2070) drop-shadow(0 12px 18px #02142645);
+}
+
+.product img:hover {
+    filter: drop-shadow(0 0 12px #87ebff60) drop-shadow(0 10px 10px #010f205e);
+}
+
+.product[data-id='1'],
+.product[data-id='6'] {
+    --rot: -4deg;
+}
+
+.product[data-id='3'],
+.product[data-id='4'] {
+    --rot: 4deg;
+}
+
+.product[data-id='5'] {
+    --rot: 2deg;
+}
+
+/* 가격표 글자 */
+.product .name {
+    color: #40556e;
+    font-weight: 580;
+}
+
+.product .price strong {
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 덜어내기(제외) 버튼 */
+.product .remove {
+    position: absolute;
+    top: 4%;
+    left: max(2%, calc(50% - var(--size, 240px) * 0.6 - 9px));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 32px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 580;
+    cursor: pointer;
+    color: #ebf7ff;
+    background: #0b2741eb;
+    border: 1px solid #b1d6ee5c;
+    box-shadow: 0 3px 10px #020d2127;
+    transition:
+        color 0.18s,
+        background-color 0.18s,
+        border-color 0.18s;
+}
+
+.product .remove:hover:enabled {
+    background: #154461;
+    color: #ffd9c3;
+    border-color: #ffd9c3;
+}
+
+.product .remove:focus-visible {
+    outline: 3px solid #45cec2;
+    outline-offset: 4px;
+}
+
+.product .remove:disabled {
+    cursor: default;
+    opacity: 0.28;
+}
+
+/* 반응형 */
+@media (max-width: 1120px) {
+    .product .remove {
+        left: 0;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 8px;
+    }
+}
+
+@media (max-width: 820px) {
+    .product .remove {
+        top: -2%;
+    }
+}
+
+@media (max-width: 660px) {
+    .product .ticket {
+        padding: 8px 12px;
+    }
+
+    .product .remove {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 7px;
+    }
 }
