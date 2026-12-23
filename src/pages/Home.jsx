@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./Home.css";
+
+export default function Home() {
+
+    // 검색어 저장 및 변경
+    const [검색어, 검색어변경] = useState("");
+
+    // 페이지 이동 기능
+    const navigate = useNavigate();
+
+    // 검색하기 함수
+    function 검색하기(e) {
+
+        // 기본 새로고침 방지
+        e.preventDefault();
+
+        // 검색어가 비어 있지 않으면 검색 페이지로 이동
+        if (검색어.trim() !== "") {
+            navigate(`/search?keyword=${encodeURIComponent(검색어)}`);
+        }
+    }
+
+    return (
+        <div className="home">
+
+            {/* 메인 제목 및 검색 영역 */}
+            <div className="main-content">
+
+                {/* 메인 제목 */}
+                <h1>
+                    덜어낼수록,<br />
+                    비교는 쉬워져요.
+                </h1>
+
+                {/* 설명 문구 */}
+                <p>
+                가격의 흐름을 보고, 마음에 드는 옷만 남겨보세요.
+                </p>
+
+                {/* 검색창 */}
+                <form className="search-box" onSubmit={검색하기}>
+
+                    {/* 검색어 입력 */}
+                    <input
+                        type="text"
+                        placeholder=""
+                        value={검색어}
+                        onChange={(e) => 검색어변경(e.target.value)}
+                    />
+
+                    {/* 돋보기 검색 버튼 */}
+                    <button type="submit" aria-label="검색">
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                        >
+                            {/* 돋보기 원형 */}
+                            <circle cx="10" cy="10" r="6" />
+
+                            {/* 돋보기 손잡이 */}
+                            <line x1="15" y1="15" x2="21" y2="21" />
+                        </svg>
+                    </button>
+
+                </form>
+
+            </div>
+
+            {/* 고래 외곽선에 맞춘 투명한 호버 영역 */}
+            <div className="whale-area"></div>
+
+            {/* 고래에 마우스를 올리면 나타나는 설명 */}
+            <div className="whale-description">
+
+                <p>
+                    수염고래는 먹이와 바닷물을 함께 머금어요.<br />
+                    촘촘한 수염판 사이로 물을 밀어내면<br />
+                    작은 물고기와 크릴이 입안에 남아요.
+                </p>
+
+                <br />
+
+                <p>
+                    예리에서는 내 기준에 맞지 않는 옷을 덜어내고<br />
+                    마음에 든 옷만 나란히 비교해 보세요.
+                </p>
+
+            </div>
+
+        </div>
+    );
+}
