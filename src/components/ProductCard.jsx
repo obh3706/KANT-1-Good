@@ -1,8 +1,9 @@
 import '../styles/ProductCard.css'
+import ProtectButton from './ProtectButton.jsx'
 
-export default function ProductCard({ item, onRemove }) {
-  return (
-    <div className="product">
+export default function ProductCard({ item, locked, onToggle, onRemove }) {
+    return (
+    <div className="product" data-id={item.id} data-locked={locked}>
 
       <img src={item.image} alt={item.name} />
 
@@ -13,8 +14,8 @@ export default function ProductCard({ item, onRemove }) {
         </span>
       </div>
 
-      <button onClick={onRemove}>제외</button>
-
+      <button className="remove" onClick={onRemove} disabled={locked}>제외</button>
+      <ProtectButton item={item} locked={locked} onToggle={onToggle} />
     </div>
   )
 }

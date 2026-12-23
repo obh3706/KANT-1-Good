@@ -1,0 +1,66 @@
+/* 보호 버튼: 옷의 오른쪽 위에 둥글게 올립니다. */
+.product .protect {
+    position: absolute;
+    top: 4%;
+    right: max(2%, calc(50% - var(--size, 240px) * 0.6 - 9px));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #ebf7ff;
+    background: #0b2741eb;
+    border: 1px solid #b1d6ee5c;
+    box-shadow: 0 3px 10px #020d2127;
+    transition:
+        color 0.18s,
+        background-color 0.18s,
+        border-color 0.18s;
+}
+
+/* 마우스를 올렸을 때 */
+.product .protect:hover {
+    border-color: #70f4e3;
+    color: #70f4e3;
+}
+
+.product .protect:focus-visible {
+    outline: 3px solid #45cec2;
+    outline-offset: 4px;
+}
+
+/* 보호 중일 때 */
+.product .protect[aria-pressed='true'] {
+    background: #dfff59;
+    color: #122908;
+    border-color: transparent;
+}
+
+.product[data-locked='true'] .ticket {
+    background-color: #dfff59;
+}
+
+/* 반응형 */
+@media (max-width: 1120px) {
+    .product .protect {
+        right: 0;
+        width: 36px;
+        height: 36px;
+    }
+}
+
+@media (max-width: 820px) {
+    .product .protect {
+        top: -2%;
+    }
+}
+
+@media (max-width: 660px) {
+    .product .protect {
+        width: 34px;
+        height: 34px;
+    }
+}
