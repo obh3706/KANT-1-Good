@@ -12,6 +12,10 @@ import ProtectButton from './ProtectButton.jsx' // 팀원 파트 (임재은)
 import PriceChart from './PriceChart.jsx'       // 처음 만든 사람: 이다빈
 import ReviewList from './ReviewList.jsx'       // 처음 만든 사람: 이다빈
 import DetailActions from './DetailActions.jsx'
+// 끈 사진 불러오기. 팀 프로젝트는 사진을 src/assets 에 두고 import 해서 써요
+import stringFold from '../assets/images/string-fold.png'
+import stringChart from '../assets/images/string-chart.png'
+import stringPhone from '../assets/images/string-phone.png'
 
 // =========================================================
 // CareLabel : 케어라벨 펼치기 (담당: 최재선)
@@ -66,6 +70,7 @@ function CareLabel(props) {
         {/* 라벨 첫 줄: 왼쪽은 브랜드 글자, 오른쪽은 보호 버튼 */}
         <div className="label-top">
           <span className="crumb">YERI <i>/</i> CARE LABEL</span>
+          {/* 팀 보호 버튼이 받는 이름(item, locked, onToggle)에 맞춰 넘겨요 */}
           <ProtectButton item={item} locked={isProtected} onToggle={protect} />
         </div>
 
@@ -73,9 +78,9 @@ function CareLabel(props) {
         <h1>{item.name}</h1>
         {/* ⚠️ 노트 1 toLocaleString() : 129000 → "129,000" 으로 쉼표 넣는 내장 함수 */}
         {/* 할인 전 가격. del 태그는 글자 가운데에 취소선을 그어요 */}
-        <p className="before" style={{ display: item.originalPrice == null ? "none" : undefined }}><del>{(item.originalPrice ?? item.price).toLocaleString()}원</del></p>
+        <p className="before"><del>{item.originalPrice.toLocaleString()}원</del></p>
         {/* 할인가를 먼저, 그 옆에 할인율과 아래 화살표를 보여줘요 */}
-        <p className="price">{item.price.toLocaleString()}<small>원</small> <b>{item.discount != null && `${item.discount}%`}↓</b> <em>무료배송</em></p>
+        <p className="price">{item.price.toLocaleString()}<small>원</small> <b>{item.discount}%↓</b> <em>무료배송</em></p>
 
         {/* 조건부 렌더링(&&) : 라벨을 펼쳤을 때만 보이는 부분
             천천히 열리는 움직임 없이, folded 값이 바뀌는 순간 한 번에 나타나고 사라져요 */}
@@ -99,7 +104,7 @@ function CareLabel(props) {
               </h3>
               {/* 지금 옷의 6개월 가격만 넘겨요. 옷을 바꾸면 그래프도 같이 바뀌어요
                   점에 마우스를 올리면 showPrice 가 실행돼요 */}
-            <PriceChart history={item.priceHistory} hover={hover} onShow={showPrice} onLeave={hidePrice} />            </div>
+            <PriceChart history={item.history} hover={hover} onShow={showPrice} onLeave={hidePrice} />            </div>
 
             {/* 지금 옷의 한 줄 리뷰 목록. "찐 리뷰" 버튼도 이 안에 있어요 */}
             <ReviewList reviews={item.reviews} />
@@ -135,6 +140,9 @@ function CareLabel(props) {
           옷, 라벨, 끈이 같은 순간에 바뀌어서 끈이 목과 구멍에서 떨어져 보이지 않아요
           휴대폰용은 화면이 좁을 때 CSS 가 보여줘요. 자리와 크기는 DetailPage.css 의 [1-1] 에 있어요
           꾸미기용 사진이라 alt 는 비워 뒀어요 */}
+      <img src={stringFold} alt="" className={folded ? 'string string-fold show' : 'string string-fold'} />
+      <img src={stringChart} alt="" className={folded ? 'string string-chart' : 'string string-chart show'} />
+      <img src={stringPhone} alt="" className="string-phone" />
     </section>
   )
 }
