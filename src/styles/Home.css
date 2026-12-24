@@ -15,7 +15,7 @@
     overflow: hidden;
 
     /* 바다 배경 이미지 */
-    background-image: url("../assets/ocean.png");
+    background-image: url("../assets/images/ocean.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

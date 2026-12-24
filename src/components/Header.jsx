@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import "./Header.css";
+import "../styles/Header.css";
+import 소리파일 from "../assets/audio/audio.mp3";
 
 export default function Header({ children }) {
   // 바다 소리 재생 상태
