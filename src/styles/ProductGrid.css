@@ -9,7 +9,7 @@ body:has(.results, .empty) {
   /* 고래 사진 위에 어두운 색을 겹쳐 글자가 잘 보이게 합니다. */
   background:
     linear-gradient(180deg, #061f348c, #04203b77 38%, #031328dc 100%) fixed,
-    url('../assets/ocean.png') center 9% / cover no-repeat fixed var(--deep);
+    url('../assets/images/ocean.png') center 9% / cover no-repeat fixed var(--deep);
   min-height: 100svh;
   color: white;
   font: 450 16px/1.5 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;

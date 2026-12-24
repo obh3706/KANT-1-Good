@@ -1,9 +1,9 @@
-import outer1 from '../assets/outer1.png';
-import outer2 from '../assets/outer2.png';
-import outer3 from '../assets/outer3.png';
-import outer4 from '../assets/outer4.png';
-import outer5 from '../assets/outer5.png';
-import outer6 from '../assets/outer6.png';
+import outer1 from '../assets/images/outer1.png';
+import outer2 from '../assets/images/outer2.png';
+import outer3 from '../assets/images/outer3.png';
+import outer4 from '../assets/images/outer4.png';
+import outer5 from '../assets/images/outer5.png';
+import outer6 from '../assets/images/outer6.png';
 
 // 상품 데이터
 // image: src/assets에서 import한 이미지
