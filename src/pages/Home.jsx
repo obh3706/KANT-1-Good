@@ -1,17 +1,38 @@
 import Footer from "../components/Footer.jsx";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom"; // 수정됨
 import "../styles/Home.css";
-import ListPage from "./ListPage.jsx";
+import { items } from "../data/items.js";
 
 export default function Home() {
-    const [showingDetail, setShowingDetail] = useState(false);
-
     // 검색어 저장 및 변경
     const [검색어, 검색어변경] = useState("");
 
     // 페이지 이동 기능
     const navigate = useNavigate();
+
+    // 수정됨: 옷 사진을 미리 불러와서, 넘어갈 때 버벅이지 않게 해요
+    useEffect(() => {
+        items.forEach((item) => {
+            const 사진 = new Image();
+            사진.src = item.image;
+            사진.decode().catch(() => {});
+        });
+    }, []);
+
+    // 수정됨: 전체 상품 화면으로 부드럽게 넘어가기
+    function 상품화면가기(e) {
+
+        // 이 기능을 지원하지 않는 브라우저는 그냥 바로 이동
+        if (!document.startViewTransition) return;
+
+        e.preventDefault();
+        document.startViewTransition(() => {
+            navigate("/list");
+            // 새 화면이 그려질 시간을 잠깐 기다려요
+            return new Promise((끝) => setTimeout(끝, 30));
+        });
+    }
 
     // 검색하기 함수
     function 검색하기(e) {
@@ -26,9 +47,7 @@ export default function Home() {
     }
 
     return (
-        <>
-            {!showingDetail && (
-                <div className="home">
+        <div className="home">  {/* 수정됨 */}
 
             {/* 메인 제목 및 검색 영역 */}
             <div className="main-content">
@@ -99,10 +118,16 @@ export default function Home() {
 
             </div>
 
-            {!showingDetail && <Footer />}
-                </div>
-            )}
-            <ListPage onDetailChange={setShowingDetail} />
-        </>
+            {/* 상품 화면으로 가기 (수정됨: 화면 가운데 아래로 옮김) */}
+            <Link to="/list" className="list-link" onClick={상품화면가기}>
+                <span>전체 상품 보기</span>  {/* 수정됨: V 위에 글자 */}
+                {/* 수정됨: 글자 대신 넓은 V 모양 */}
+                <svg width="80" height="28" viewBox="0 0 80 28" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 5 L40 23 L76 5" />
+                </svg>
+            </Link>
+
+            <Footer />  {/* 수정됨 */}
+        </div>
     );
 }

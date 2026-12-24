@@ -1,0 +1,27 @@
+/* 제외한 옷 복원 팝업 (수정됨: 새로 만든 파일) */
+.excluded {
+    margin: auto;  /* 화면 가운데 */
+    width: min(92vw, 620px);
+    max-height: 85svh;
+    padding: 0;
+    overflow-y: auto;
+    color-scheme: dark;  /* 스크롤바도 어둡게 */
+    color: white;
+    background: #15243b;
+    border: 1px solid #ffffff33;
+    border-radius: 28px;
+}
+.excluded::backdrop { background: #020a16b3; }
+.excluded > div { padding: 8px 36px 16px; }
+.excluded header { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; }
+.excluded h2 { font-size: 26px; }
+.excluded h2 b { margin-left: 8px; color: #8ff0e4; }
+.excluded button { cursor: pointer; }
+.excluded header button { display: flex; padding: 8px; color: white; background: none; border: 0; }
+.excluded p { padding: 24px 0; border-top: 1px solid #ffffff26; }
+.restore { display: flex; align-items: center; gap: 24px; padding: 20px 0; border-top: 1px solid #ffffff26; }
+.restore img { width: 96px; height: 96px; object-fit: contain; }
+.restore > div { flex: 1; display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.restore strong { font-weight: 400; color: #b8c7da; }
+.restore button { display: flex; align-items: center; gap: 8px; padding: 14px 22px; color: #8ff0e4; font-weight: 700; background: #ffffff0d; border: 1px solid #8ff0e466; border-radius: 999px; }
+.restore button:hover { background: #8ff0e41f; }
