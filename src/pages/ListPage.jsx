@@ -5,7 +5,7 @@ import { items } from '../data/items.js'
 
 import DetailPage from './DetailPage.jsx'
 
-export default function ListPage({ initialQuery = '', onDetailChange }) {
+export default function ListPage({ initialQuery = '', onDetailChange, onListMenuChange }) {
   const [remaining, setRemaining] = useState(items)
   const [detailId, setDetailId] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
@@ -49,6 +49,7 @@ export default function ListPage({ initialQuery = '', onDetailChange }) {
     showPrice,
     setShowPrice,
     remove: removeItem,     // 원래 있는 줄
+    restore: restoreItem,
     locked,                 // 추가
     toggleLock,             // 추가
   }
@@ -58,13 +59,13 @@ export default function ListPage({ initialQuery = '', onDetailChange }) {
   useEffect(() => {
     onDetailChange?.(Boolean(detailItem))
   }, [detailItem, onDetailChange])
+  useEffect(() => { onListMenuChange?.({ count: excluded.length, remainingCount: remaining.length, open: () => setRestoreOpen(true), isDetail: Boolean(detailItem) }); return () => onListMenuChange?.(null) }, [excluded.length, remaining.length, detailItem, onListMenuChange])
   if (detailItem) return <DetailPage item={detailItem} list={remaining} closet={closet} onOpen={setDetailId} onBack={() => setDetailId(null)} />
 
   return (
     <div>
 
       <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={setDetailId} />
-
       {/* 수정됨: 제외한 옷 복원 팝업 */}
       {restoreOpen && (
         <RestoreList

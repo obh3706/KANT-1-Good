@@ -355,3 +355,9 @@
         display: none;
     }
 }
+.header-closet { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.header-closet b { font-weight: 900; margin-left: 4px; }
+.header-closet .mint { color: #8fe3d6; }
+.header-closet .sep { width: 1px; height: 16px; background: #ffffff26; }
+.header-closet button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+@media (max-width: 768px) { .header-closet { gap: 8px; font-size: 12px; } }

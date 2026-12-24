@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import "../styles/Header.css";
 import 소리파일 from "../assets/audio/audio.mp3";
 
-export default function Header({ children }) {
+export default function Header({ children, isMain, listMenu }) {
   // 바다 소리 재생 상태
   const [소리재생, 소리재생변경] = useState(false);
 
@@ -43,7 +43,7 @@ export default function Header({ children }) {
       {/* 오른쪽 메뉴 */}
       <div className="header-menu">
         {/* 사용 가이드 버튼 */}
-        <button
+        {isMain && (<button
           type="button"
           className="guide-button"
           onClick={() => 가이드변경(!가이드)}
@@ -65,7 +65,8 @@ export default function Header({ children }) {
           </svg>
 
           <span>사용 가이드</span>
-        </button>
+        </button>)}
+        {!isMain && listMenu && !listMenu.isDetail && <div className="header-closet"><span>남은 옷 <b className="mint">{listMenu.remainingCount}벌</b></span><i className="sep" aria-hidden="true" /><button type="button" onClick={listMenu.open}>제외한 옷 <b>{listMenu.count}벌</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroe="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div>}
 
         {/* 세로 구분선 */}
         <div className="header-divider"></div>
@@ -103,7 +104,7 @@ export default function Header({ children }) {
       <audio ref={오디오} src={소리파일} loop preload="none" />
 
       {/* 사용 가이드 조건부 렌더링 */}
-      {가이드 && (
+      {isMain && 가이드 && (
         <div className="guide-panel">
           <h3>사용 가이드</h3>
 

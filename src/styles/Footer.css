@@ -24,23 +24,6 @@
     z-index: 10;
 }
 
-/* 상품·가격 안내 버튼 */
-.price-guide {
-    border: none;
-    background-color: transparent;
-
-    /* 부모 요소의 색상과 크기를 물려받음 */
-    color: inherit;
-    font-size: inherit;
-
-    cursor: pointer;
-}
-
-/* 마우스를 올리면 흰색으로 변경 */
-.price-guide:hover {
-    color: white;
-}
-
 /* 모바일 반응형 */
 @media (max-width: 768px) {
     .footer {

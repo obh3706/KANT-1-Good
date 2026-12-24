@@ -63,11 +63,11 @@ function DetailHeader(props) {
                 <li key={item.id}>
                   <img src={item.image} alt="" />
                   <span>{item.name}<small>{item.price.toLocaleString()}원</small></span>
-                  {restore && <button type="button" onClick={() => restore(item)}>되돌리기</button>}
+                  {restore && <button type="button" onClick={() => restore(item)}>복원</button>}
                 </li>
               ))}
             </ul>
-            {!restore && removedItems.length > 0 && <p>되돌리기는 목록 화면의 "제외한 옷"에서 할 수 있어요.</p>}
+            {!restore && removedItems.length > 0 && <p>복원은 목록 화면의 "제외한 옷"에서 할 수 있어요.</p>}
           </div>
         )}
       </div>
