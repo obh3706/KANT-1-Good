@@ -1,11 +1,16 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ClosetBar from '../components/ClosetBar.jsx'
 import { ProductGrid } from '../components/ProductGrid.jsx'
 import { items } from '../data/items.js'
 
-export default function ListPage() {
+import { Link } from 'react-router-dom'
+import DetailPage from './DetailPage.jsx'
+
+export default function ListPage({ initialQuery = '', fromSearch = false, onDetailChange }) {
   const [remaining, setRemaining] = useState(items)
-  const [query, setQuery] = useState('')
+  const [detailId, setDetailId] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
+  const [query, setQuery] = useState(initialQuery)
   const [showPrice, setShowPrice] = useState(false)
   const [locked, setLocked] = useState([])            // 추가
   const barRef = useRef(null)
@@ -34,6 +39,11 @@ export default function ListPage() {
 
   // ProductGrid가 사용하는 값들을 하나로 묶습니다.
   const closet = {
+    isProtected: id => locked.includes(id),
+    toggleProtect: toggleLock,
+    hold: () => {},
+    select: id => setSelectedId(prev => prev === id ? null : id),
+    selectedId,
     visible: remaining.filter(matches),
     query,
     hasMatches: items.some(matches),
@@ -46,8 +56,15 @@ export default function ListPage() {
   }
   
 
+  const detailItem = remaining.find(item => item.id === detailId)
+  useEffect(() => {
+    onDetailChange?.(Boolean(detailItem))
+  }, [detailItem, onDetailChange])
+  if (detailItem) return <DetailPage item={detailItem} list={remaining} closet={closet} onOpen={setDetailId} onBack={() => setDetailId(null)} />
+
   return (
     <div>
+      {fromSearch && <Link to="/" style={{ display: "inline-block", margin: "16px 32px", color: "#fff" }}>홈으로</Link>}
       <div ref={barRef}>
         <ClosetBar
           remaining={remaining.length}
@@ -56,7 +73,7 @@ export default function ListPage() {
         />
       </div>
 
-      <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} />
+      <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={setDetailId} />
     </div>
   )
 }

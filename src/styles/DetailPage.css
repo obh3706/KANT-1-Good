@@ -199,4 +199,3 @@
 /* 덜어내기 버튼에 마우스를 올렸을 때 (비활성화 상태 제외) 배경을 살짝 어둡게 */
 .tear:hover:not(:disabled) { background: #e3dccb; }
 /* 덜어내기 버튼이 비활성화(보호 중)일 때: 흐린 글자 + 클릭 금지 커서 */
-.tear:disabled { color: #8a8574; cursor: not-allowed; }

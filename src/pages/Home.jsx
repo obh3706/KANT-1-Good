@@ -1,8 +1,11 @@
+import Footer from "../components/Footer.jsx";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "./Home.css";
+import "../styles/Home.css";
+import ListPage from "./ListPage.jsx";
 
 export default function Home() {
+    const [showingDetail, setShowingDetail] = useState(false);
 
     // 검색어 저장 및 변경
     const [검색어, 검색어변경] = useState("");
@@ -23,7 +26,9 @@ export default function Home() {
     }
 
     return (
-        <div className="home">
+        <>
+            {!showingDetail && (
+                <div className="home">
 
             {/* 메인 제목 및 검색 영역 */}
             <div className="main-content">
@@ -94,6 +99,10 @@ export default function Home() {
 
             </div>
 
-        </div>
+            {!showingDetail && <Footer />}
+                </div>
+            )}
+            <ListPage onDetailChange={setShowingDetail} />
+        </>
     );
 }

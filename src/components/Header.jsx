@@ -1,8 +1,8 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import "./Header.css";
+import "../styles/Header.css";
 
-export default function Header() {
+export default function Header({ children }) {
   // 바다 소리 재생 상태
   const [소리재생, 소리재생변경] = useState(false);
 
@@ -37,6 +37,7 @@ export default function Header() {
       <Link to="/" className="header-logo">
         YERI
       </Link>
+      {children}
 
       {/* 오른쪽 메뉴 */}
       <div className="header-menu">
