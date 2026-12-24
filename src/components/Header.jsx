@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import "../styles/Header.css";
+import "./Header.css";
 
 export default function Header({ children }) {
   // 바다 소리 재생 상태
@@ -99,7 +99,7 @@ export default function Header({ children }) {
             ========================= */}
 
       {/* 아래 src에 오디오 주소를 넣으세요 */}
-      <audio ref={오디오} src="/audio/audio.mp3" loop preload="none" />
+      <audio ref={오디오} src={소리파일} loop preload="none" />
 
       {/* 사용 가이드 조건부 렌더링 */}
       {가이드 && (
