@@ -1,19 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import ClosetBar from '../components/ClosetBar.jsx'
+import { useEffect, useState } from 'react'
+import { RestoreList } from '../components/RestoreList.jsx' // 수정됨: 복원 팝업
 import { ProductGrid } from '../components/ProductGrid.jsx'
 import { items } from '../data/items.js'
 
-import { Link } from 'react-router-dom'
 import DetailPage from './DetailPage.jsx'
 
-export default function ListPage({ initialQuery = '', fromSearch = false, onDetailChange }) {
+export default function ListPage({ initialQuery = '', onDetailChange }) {
   const [remaining, setRemaining] = useState(items)
   const [detailId, setDetailId] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [query, setQuery] = useState(initialQuery)
   const [showPrice, setShowPrice] = useState(false)
   const [locked, setLocked] = useState([])            // 추가
-  const barRef = useRef(null)
+  const [restoreOpen, setRestoreOpen] = useState(false) // 수정됨: 복원 팝업이 열렸는지
 
   const excluded = items.filter(item => !remaining.includes(item))
   const matches = item => item.name.includes(query.trim())
@@ -31,10 +30,9 @@ export default function ListPage({ initialQuery = '', fromSearch = false, onDeta
     setRemaining(prev => items.filter(item => item === target || prev.includes(item)))
   }
 
-  // 상단 바의 "제외한 옷" 목록을 펼칩니다.
+  // 수정됨: "제외한 옷" 팝업을 엽니다.
   function openDrawer() {
-    const drawer = barRef.current?.querySelector('details')
-    if (drawer) drawer.open = true
+    setRestoreOpen(true)
   }
 
   // ProductGrid가 사용하는 값들을 하나로 묶습니다.
@@ -64,16 +62,17 @@ export default function ListPage({ initialQuery = '', fromSearch = false, onDeta
 
   return (
     <div>
-      {fromSearch && <Link to="/" style={{ display: "inline-block", margin: "16px 32px", color: "#fff" }}>홈으로</Link>}
-      <div ref={barRef}>
-        <ClosetBar
-          remaining={remaining.length}
-          excluded={excluded}
-          onRestore={restoreItem}
-        />
-      </div>
 
       <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={setDetailId} />
+
+      {/* 수정됨: 제외한 옷 복원 팝업 */}
+      {restoreOpen && (
+        <RestoreList
+          closet={{ removed: excluded }}
+          close={() => setRestoreOpen(false)}
+          restore={id => restoreItem(items.find(item => item.id === id))}
+        />
+      )}
     </div>
   )
 }

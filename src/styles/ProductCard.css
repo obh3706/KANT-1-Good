@@ -178,4 +178,73 @@
     }
 }
 
-.product-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.product-open { 
+    display: block;
+    width: 100%;
+    padding: 0; 
+    border: 0; 
+    background: transparent; 
+    cursor: pointer; 
+    
+    display: flex;                    /*추가됨*/
+    justify-content: center;         /*추가됨*/
+}
+
+/* 제외·보호 버튼: 평소에는 옷 뒤에 숨고, 마우스를 올리면 바로 나옵니다.    (수정됨)
+   마우스가 없는 터치 화면에서는 항상 보입니다. */
+.product .product-open {    /* 수정됨 */
+    position: relative;    /* 수정됨 */
+    z-index: 1;    /* 수정됨 */
+}
+
+@media (hover: hover) {    /* 수정됨 */
+    .product.product:not(:hover):not(:has(:focus-visible)) > .remove,    /* 수정됨 */
+    .product.product:not(:hover):not(:has(:focus-visible)) > .protect {    /* 수정됨 */
+        z-index: 0;    /* 수정됨 */
+        top: 35%;    /* 수정됨 */
+        transition: none;    /* 수정됨 */
+    }
+
+    .product.product:not(:hover):not(:has(:focus-visible)) > .remove {    /* 수정됨 */
+        left: calc(50% - 20px);    /* 수정됨 */
+    }
+
+    .product.product:not(:hover):not(:has(:focus-visible)) > .protect {    /* 수정됨 */
+        right: calc(50% - 20px);    /* 수정됨 */
+    }
+
+    .product.product:hover > .remove,    /* 수정됨 */
+    .product.product:hover > .protect,    /* 수정됨 */
+    .product.product:has(:focus-visible) > .remove,    /* 수정됨 */
+    .product.product:has(:focus-visible) > .protect {    /* 수정됨 */
+        z-index: 2;    /* 수정됨 */
+    }
+}
+
+/* 잠금(보호) 중이면 제외 버튼은 마우스를 올려도 옷 뒤에 숨어 있어요 */
+.product.product.product[data-locked='true'] > .remove {    /* 수정됨 */
+    z-index: 0;    /* 수정됨 */
+    top: 35%;    /* 수정됨 */
+    left: calc(50% - 20px);    /* 수정됨 */
+    pointer-events: none;    /* 수정됨 */
+    transition: none;    /* 수정됨 */
+}
+
+/* 잠금(보호) 중이면 자물쇠 버튼은 숨기지 않고 계속 띄워 둬요 */    /* 수정됨 */
+.product.product.product[data-locked='true'] > .protect {    /* 수정됨 */
+    z-index: 2;    /* 수정됨 */
+    top: 4%;    /* 수정됨 */
+    right: max(2%, calc(50% - var(--size, 240px) * 0.6 - 9px));    /* 수정됨 */
+}
+
+@media (max-width: 1120px) {    /* 수정됨 */
+    .product.product.product[data-locked='true'] > .protect {    /* 수정됨 */
+        right: 0;    /* 수정됨 */
+    }
+}
+
+@media (max-width: 820px) {    /* 수정됨 */
+    .product.product.product[data-locked='true'] > .protect {    /* 수정됨 */
+        top: -2%;    /* 수정됨 */
+    }
+}

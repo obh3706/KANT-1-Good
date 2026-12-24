@@ -399,3 +399,38 @@
         visibility: visible;
     }
 }
+
+/* 상품 화면으로 가는 링크 (수정됨) */
+.list-link {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);  /* 수정됨: 가운데 아래 */
+    z-index: 11;  /* 수정됨: Footer 위에 있어야 눌려요 */
+    color: rgba(255, 255, 255, 0.5);  /* 수정됨: 흐리게 */
+    padding: 8px 16px;  /* 수정됨: 누르기 쉽게 */
+    display: flex;  /* 수정됨: 글자 아래에 V */
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 15px;
+    text-decoration: none;  /* 수정됨: 밑줄 없애기 */
+    white-space: nowrap;
+}
+.list-link:hover,
+.list-link:focus-visible {
+    color: white;  /* 수정됨: 올리면 또렷하게 */
+}
+
+/* 홈 아래쪽을 심해 색으로 어둡게 해서 상품 화면과 이어지게 해요 (수정됨) */
+.home::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 35%;
+    background: linear-gradient(180deg, transparent, #001234);  /* 수정됨: 상품 화면 위쪽 색과 같게 */
+    pointer-events: none;  /* 수정됨: 아래 요소를 누를 수 있게 */
+    z-index: 1;
+}

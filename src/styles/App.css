@@ -32,3 +32,48 @@
   #root:has(.detail-page) > .footer .price-guide { color: #52636b; }
   #root:has(.detail-page) { min-height: 100vh; display: flex; flex-direction: column; }
   #root:has(.detail-page) > .footer { margin-top: auto; }
+
+/* 상품 목록 화면(/list): 위쪽 여백을 줄이고 화면을 꽉 채워요 (수정됨) */
+.search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }  /* 수정됨: 위가 넓어 보여서 110px → 84px */
+#root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */
+.list-page .closet-bar { margin-top: 0; }  /* 수정됨: 위 여백 제거 */
+.list-page .toolbar { padding: 8px 0; }  /* 수정됨: 제목 위아래 여백 줄이기 */
+
+@media (min-width: 821px) {
+  #root:has(.list-page) > .footer { padding-top: 8px; }  /* 수정됨: 위 여백만 줄이기 (아래 여백은 홈과 같게) */
+  .list-page .results { max-width: none; }  /* 수정됨: 가로 폭을 화면에 꽉 차게 */
+  .list-page .board:is([data-count='4'], [data-count='5'], [data-count='6']) {
+    --size: clamp(110px, calc((100svh - 370px) / 2), 380px);  /* 수정됨: 스크롤 없이 두 줄이 한 화면에 들어가게 */
+    gap: 24px 2%;  /* 수정됨: 줄 간격 고정 */
+    padding-bottom: 8px;  /* 수정됨: 아래 여백 줄이기 */
+  }
+}
+
+/* 상품 화면 배경: 홈 바다에서 더 깊이 내려간 심해 (수정됨) */
+html body:has(.search-page):not(:has(.detail-page)) {
+  background: linear-gradient(180deg, #001234 0%, #061429 45%) fixed #061429;  /* 수정됨: 홈 아래쪽 색에서 이어져 #061429 심해로 */
+}
+
+/* 상품 화면은 스크롤되지 않게 고정 (수정됨) */
+@media (min-width: 821px) {
+  html:has(.list-page):not(:has(.detail-page)),
+  html:has(.list-page):not(:has(.detail-page)) body { height: 100svh; min-height: 0; overflow: hidden; }  /* 수정됨: 화면이 위아래로 움직이지 않게 */
+}
+
+/* 홈 → 전체 상품: 바다 아래로 내려가듯 넘어가기 (수정됨) */
+.header { view-transition-name: site-header; }  /* 수정됨: 헤더는 움직이지 않게 */
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal; animation: 1s cubic-bezier(0.45, 0.05, 0.25, 1) both; }  /* 수정됨: 원래 속도 1초, 시작은 덜 뻣뻣하게 */
+::view-transition-old(root) { animation-name: scroll-out; }
+::view-transition-new(root) { animation-name: scroll-in; }
+@keyframes scroll-out { to { transform: translateY(-100%); } }  /* 수정됨: 홈이 위로 밀려 올라가고 */
+@keyframes scroll-in { from { transform: translateY(100%); } }  /* 수정됨: 상품 화면이 바로 이어서 올라와요 */
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }  /* 수정됨: 움직임 줄이기 설정이면 바로 전환 */
+}
+
+/* 상품 화면의 Footer는 옷이 없어도 항상 맨 아래에 (수정됨) */
+#root:has(.list-page):not(:has(.detail-page)) { min-height: 100svh; display: flex; flex-direction: column; }  /* 수정됨 */
+#root:has(.list-page):not(:has(.detail-page)) > .footer { margin-top: auto; }  /* 수정됨: 맨 아래로 */

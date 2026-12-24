@@ -17,3 +17,9 @@ body {
 button, input {
     font-family: inherit;
 }
+
+/* 화면을 끝에서 더 끌어당겨도 흰 바탕이 안 보이게 해요 (수정됨) */
+html {
+    background-color: #041429;    /* 수정됨: 끝에서 흰 바탕이 비치지 않게 */
+    overscroll-behavior: none;    /* 수정됨: 화면이 끝 너머로 끌려가지 않게 */
+}
