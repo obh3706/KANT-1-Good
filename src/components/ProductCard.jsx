@@ -1,11 +1,11 @@
 import '../styles/ProductCard.css'
 import ProtectButton from './ProtectButton.jsx'
 
-export default function ProductCard({ item, locked, onToggle, onRemove }) {
+export default function ProductCard({ item, locked, onToggle, onRemove, onOpen }) {
     return (
     <div className="product" data-id={item.id} data-locked={locked}>
 
-      <img src={item.image} alt={item.name} />
+      <button type="button" className="product-open" onClick={onOpen} aria-label={`${item.name} 상세 보기`}><img src={item.image} alt={item.name} /></button>
 
       <div className="ticket">
         <span className="name">{item.name}</span>

@@ -10,7 +10,7 @@ import '../styles/ProductGrid.css';
 //   closet: 옷 목록과 관련 상태를 묶은 객체
 //   search: 검색을 실행하는 함수
 //   openDrawer: 복원용 서랍 창을 여는 함수
-export function ProductGrid({ closet, search, openDrawer }) {
+export function ProductGrid({ closet, search, openDrawer, onOpen }) {
   // closet 객체에서 필요한 값만 꺼내 씁니다. (구조 분해 할당)
   //   visible: 화면에 보여줄 옷 배열
   //   query: 사용자가 입력한 검색어
@@ -73,6 +73,7 @@ export function ProductGrid({ closet, search, openDrawer }) {
         locked={closet.locked.includes(item.id)}
         onToggle={() => closet.toggleLock(item.id)}
         onRemove={() => closet.remove(item.id)}
+      onOpen={() => onOpen(item.id)}
       />
   ))}
       </div>
