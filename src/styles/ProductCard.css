@@ -177,3 +177,5 @@
         padding: 0 7px;
     }
 }
+
+.product-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }

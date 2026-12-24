@@ -3,11 +3,12 @@
 ========================= */
 
 .header {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
 
     width: 100%;
+    box-sizing: border-box;
     padding: 24px 4%;
 
     display: flex;
@@ -16,8 +17,9 @@
 
     color: white;
     z-index: 10;
+    pointer-events: none;
 }
-
+.header > * { pointer-events: auto; }
 
 /* =========================
    YERI 로고

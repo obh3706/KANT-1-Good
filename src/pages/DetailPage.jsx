@@ -9,10 +9,10 @@
 // React 기능 불러오기. useState 는 값을 기억하는 기능이에요
 import { useState } from 'react'
 // 화면을 이루는 조각(컴포넌트)과 스타일 불러오기
-import Header from './Header.jsx' // 팀원 파트 (정은총)
+import Header from '../components/Header.jsx' // 팀원 파트 (정은총)
 import ProductViewer from './ProductViewer.jsx'
-import CareLabel from './CareLabel.jsx'
-import './DetailPage.css'
+import CareLabel from '../components/CareLabel.jsx'
+import '../styles/DetailPage.css'
 
 // =========================================================
 // DetailPage : 상세 구성과 목록 복귀 (담당: 최재선)
