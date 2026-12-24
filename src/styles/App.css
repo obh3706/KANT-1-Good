@@ -32,7 +32,10 @@
   #root:has(.detail-page) > .footer .price-guide { color: #52636b; }
   #root:has(.detail-page) { min-height: 100vh; display: flex; flex-direction: column; }
   #root:has(.detail-page) > .footer { margin-top: auto; }
-
+  #root:has(> .search-page > .detail-page) { height: 100dvh; min-height: 0; }
+  .search-page:has(> .detail-page) { flex: 1; min-height: 0; }
+  .search-page > .detail-page { height: 100%; min-height: 0; overflow-y: auto; }
+  .search-page > .detail-page .detail { padding: 8px 0; }
 /* 상품 목록 화면(/list): 위쪽 여백을 줄이고 화면을 꽉 채워요 (수정됨) */
 .search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }  /* 수정됨: 위가 넓어 보여서 110px → 84px */
 #root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */
