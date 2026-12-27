@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import "../styles/Header.css";
 import 소리파일 from "../assets/audio/audio.mp3";
 
-export default function Header({ children, isMain, listMenu, onHomeClick }) {
+export default function Header({ isMain, listMenu, onHomeClick }) {
+  const menu = isMain ? null : listMenu;
+
   // 바다 소리 재생 상태
   const [소리재생, 소리재생변경] = useState(false);
 
@@ -34,11 +36,19 @@ export default function Header({ children, isMain, listMenu, onHomeClick }) {
 
   return (
     <header className="header">
-      {/* 왼쪽 YERI 로고 */}
-      <Link to="/" className="header-logo" onClick={onHomeClick}>
-        YERI
-      </Link>
-      {children}
+      <div className="header-start">
+        <Link to="/" className="header-logo" onClick={onHomeClick}>
+          YERI
+        </Link>
+        {menu?.onBack && (
+          <button type="button" className="header-back" onClick={menu.onBack}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+              <path d="M19 12H5m6-6-6 6 6 6" />
+            </svg>
+            목록으로
+          </button>
+        )}
+      </div>
 
       {/* 오른쪽 메뉴 */}
       <div className="header-menu">
@@ -66,7 +76,18 @@ export default function Header({ children, isMain, listMenu, onHomeClick }) {
 
           <span>사용 가이드</span>
         </button>)}
-        {!isMain && listMenu && !listMenu.isDetail && <div className="header-closet"><span>남은 옷 <b className="mint">{listMenu.remainingCount}벌</b></span><i className="sep" aria-hidden="true" /><button type="button" onClick={listMenu.open}>제외한 옷 <b>{listMenu.count}벌</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroe="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div>}
+        {menu && (
+          <div className="header-closet">
+            <span>남은 옷 <b className="mint">{menu.remainingCount}벌</b></span>
+            <i className="sep" aria-hidden="true" />
+            <button type="button" onClick={menu.open} aria-haspopup="dialog">
+              제외한 옷 <b>{menu.count}벌</b>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+        )}
 
         {/* 세로 구분선 */}
         <div className="header-divider"></div>

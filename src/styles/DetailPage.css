@@ -17,13 +17,16 @@
 /* [0] 팀 프로젝트에 맞춘 공통 모양
    원래 예리샵의 styles.css 에 있던 것 중 상세 화면에 필요한 것만 옮겼어요
    앞에 .detail-page 를 붙여서 상세 화면에만 적용되고, 팀원의 목록·메인 화면 모양은 바뀌지 않아요 */
-.detail-page {
+#root:has(.detail-page) {
    --navy: #0a1b33;
+   background: var(--navy);
+}
+
+.detail-page {
    --navy2: #102a4a;
    --mint: #8fe3d6;
    --paper: #f5f2ea;
    --ink: #14202e;
-   --line: #ffffff26;
    position: relative;
    min-height: 100vh;
    display: flex;
@@ -56,12 +59,8 @@
 }
 
 /* 바다 배경: 남색 그라데이션 위 오른쪽에 고래 사진을 얹고, 글자가 잘 보이게 흐리게 해요 */
-.detail-page {
-   background: var(--navy);
-}
-
 .detail-page .sea {
-   position: absolute;
+   position: fixed;
    inset: 0;
    z-index: -1;
    background: linear-gradient(180deg, #0f3157, var(--navy) 70%);
@@ -90,166 +89,6 @@
 
 .detail-page .sea.dim {
    opacity: .45;
-}
-
-/* 상단(DetailHeader): 왼쪽에 로고와 "목록으로", 오른쪽 끝에 옷장 현황. 아래에 가는 줄 */
-.detail-page .detail-header {
-   display: flex;
-   align-items: center;
-   flex-wrap: wrap;
-   gap: 12px 24px;
-   padding: 16px max(16px, 4vw);
-   border-bottom: 1px solid var(--line);
-   position: relative;
-   z-index: 5;
-}
-
-.detail-page .detail-header button {
-   font-family: inherit;
-   color: inherit;
-   background: none;
-   border: 0;
-   cursor: pointer;
-}
-
-.detail-page .detail-logo {
-   display: flex;
-   align-items: center;
-   gap: 8px;
-   font-size: 24px;
-   font-weight: 900;
-   letter-spacing: -1px;
-   color: #fff;
-   text-decoration: none;
-}
-
-.detail-page .detail-header .back {
-   display: flex;
-   align-items: center;
-   gap: 8px;
-   min-height: 44px;
-   padding-left: 20px;
-   border-left: 1px solid var(--line);
-   font-weight: 700;
-   font-size: 14px;
-   white-space: nowrap;
-}
-
-/* 남은 옷 / 제외한 옷. margin-left: auto 가 오른쪽 끝으로 보내요 */
-.detail-page .detail-closet {
-   position: relative;
-   margin-left: auto;
-   display: flex;
-   align-items: center;
-   gap: 14px;
-   font-size: 14px;
-   font-weight: 500;
-   white-space: nowrap;
-}
-
-.detail-page .detail-closet b {
-   font-weight: 900;
-   margin-left: 4px;
-}
-
-.detail-page .detail-closet .mint {
-   color: var(--mint);
-}
-
-.detail-page .detail-closet .sep {
-   width: 1px;
-   height: 16px;
-   background: var(--line);
-}
-
-.detail-page .detail-closet>button {
-   display: flex;
-   align-items: center;
-   gap: 4px;
-   min-height: 44px;
-   padding: 0;
-   font-size: 14px;
-   font-weight: 500;
-}
-
-/* 제외한 옷 창: 버튼 아래에 떠 있는 흰 상자 */
-.detail-page .removed-box {
-   position: absolute;
-   right: 0;
-   top: 52px;
-   width: min(340px, 100vw - 32px);
-   background: #fff;
-   color: var(--ink);
-   border-radius: 16px;
-   padding: 16px;
-   box-shadow: 0 20px 50px #0008;
-   white-space: normal;
-}
-
-.detail-page .removed-box>b {
-   margin: 0;
-}
-
-.detail-page .removed-box p {
-   margin-top: 10px;
-   color: #5c6b7a;
-   font-size: 13px;
-}
-
-.detail-page .removed-box ul {
-   list-style: none;
-   display: grid;
-   gap: 8px;
-   margin-top: 10px;
-}
-
-.detail-page .removed-box li {
-   display: flex;
-   align-items: center;
-   gap: 10px;
-}
-
-.detail-page .removed-box li img {
-   width: 48px;
-   height: 48px;
-   object-fit: contain;
-   background: var(--navy2);
-   border-radius: 10px;
-}
-
-.detail-page .removed-box li span {
-   flex: 1;
-   font-weight: 700;
-}
-
-.detail-page .removed-box li small {
-   display: block;
-   color: #5c6b7a;
-   font-weight: 500;
-}
-
-.detail-page .removed-box li button {
-   min-height: 36px;
-   padding: 0 12px;
-   border-radius: 10px;
-   background: #e8f7f4;
-   color: #0d5c52;
-   font-weight: 700;
-   font-size: 13px;
-}
-
-/* 좁은 화면: "목록으로"를 다음 줄로 내려요 */
-@media (max-width: 600px) {
-   .detail-page .detail-header {
-      gap: 10px 16px;
-   }
-
-   .detail-page .detail-header .back {
-      order: 3;
-      flex-basis: 100%;
-      border-left: 0;
-      padding-left: 0;
-   }
 }
 
 /* 상세 화면의 맨 아래 줄도 바다 배경에 맞춰 어둡게 해요 */

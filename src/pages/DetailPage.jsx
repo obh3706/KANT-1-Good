@@ -9,7 +9,6 @@
 // React 기능 불러오기. useState 는 값을 기억하는 기능이에요
 import { useEffect, useState } from 'react'
 // 화면을 이루는 조각(컴포넌트)과 스타일 불러오기
-import DetailHeader from '../components/DetailHeader.jsx'
 import ProductViewer from './ProductViewer.jsx'
 import CareLabel from '../components/CareLabel.jsx'
 import '../styles/DetailPage.css'
@@ -57,14 +56,11 @@ function DetailPage(props) {
     }
   }
 
-  // [4] 화면 그리기: 배경 → 상단 → (사진, 라벨)
+  // [4] 화면 그리기: 배경 → (사진, 라벨)
   return (
     <div className="page detail-page">
       {/* 어둡게 처리한 바다 배경. 꾸미기용이라 aria-hidden 으로 읽기 프로그램에서는 숨겨요 */}
       <div className="sea dim" aria-hidden="true" />
-
-      {/* 상세 화면 전용 상단: 로고, 목록으로, 남은 옷과 제외한 옷 수. 남은 옷 목록과 옷장을 props 로 넘겨요 */}
-      <DetailHeader list={list} closet={props.closet} onBack={props.onBack} />
 
       {/* 상세 본문. 왼쪽 칸은 사진, 오른쪽 칸은 라벨이에요. 끈은 라벨에 달려 있어서 CareLabel.jsx 안에 있어요 */}
       <main className="detail">

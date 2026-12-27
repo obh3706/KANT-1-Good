@@ -25,3 +25,11 @@
 .restore strong { font-weight: 400; color: #b8c7da; }
 .restore button { display: flex; align-items: center; gap: 8px; padding: 14px 22px; color: #8ff0e4; font-weight: 700; background: #ffffff0d; border: 1px solid #8ff0e466; border-radius: 999px; }
 .restore button:hover { background: #8ff0e41f; }
+
+@media (max-width: 480px) {
+    .excluded > div { padding-inline: 16px; }
+    .excluded h2 { font-size: 20px; }
+    .restore { gap: 10px; font-size: 14px; word-break: keep-all; }
+    .restore img { width: 56px; height: 56px; }
+    .restore button { padding: 12px; white-space: nowrap; }
+}

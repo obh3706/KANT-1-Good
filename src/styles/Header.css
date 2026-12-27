@@ -25,6 +25,12 @@
    YERI 로고
 ========================= */
 
+.header-start {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
 .header-logo {
     color: white;
     text-decoration: none;
@@ -33,6 +39,26 @@
     font-weight: 900;
     letter-spacing: -0.035em;
     line-height: 1;
+}
+
+.header-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 0 0 20px;
+    border: 0;
+    border-left: 1px solid #ffffff26;
+    background: none;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.header-back:hover {
+    color: #70f4e3;
 }
 
 
@@ -361,3 +387,27 @@
 .header-closet .sep { width: 1px; height: 16px; background: #ffffff26; }
 .header-closet button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 @media (max-width: 768px) { .header-closet { gap: 8px; font-size: 12px; } }
+
+@media (min-width: 821px) {
+    .header:has(.header-closet) { padding-bottom: 8px; }
+}
+
+/* 좁은 화면에서도 목록으로 버튼은 로고 옆에 둡니다. */
+@media (max-width: 560px) {
+    .header:has(.header-closet) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: 44px auto;
+        padding-block: 12px 0;
+    }
+
+    .header-start { gap: 10px; }
+    .header-back { padding-left: 10px; gap: 4px; font-size: 12px; }
+    .header-menu:has(.header-closet) { display: contents; }
+    .header-closet {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+    .header-closet + .header-divider { display: none; }
+}

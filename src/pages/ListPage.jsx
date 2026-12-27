@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { RestoreList } from '../components/RestoreList.jsx' // 수정됨: 복원 팝업
 import { ProductGrid } from '../components/ProductGrid.jsx'
 import { items } from '../data/items.js'
@@ -35,6 +35,10 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
     setRestoreOpen(true)
   }
 
+  function backToList() {
+    setDetailId(null)
+  }
+
   // ProductGrid가 사용하는 값들을 하나로 묶습니다.
   const closet = {
     isProtected: id => locked.includes(id),
@@ -49,24 +53,34 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
     showPrice,
     setShowPrice,
     remove: removeItem,     // 원래 있는 줄
-    restore: restoreItem,
     locked,                 // 추가
     toggleLock,             // 추가
   }
-  
-
   const detailItem = remaining.find(item => item.id === detailId)
+  const isDetail = Boolean(detailItem)
   useEffect(() => {
-    onDetailChange?.(Boolean(detailItem))
-  }, [detailItem, onDetailChange])
-  useEffect(() => { onListMenuChange?.({ count: excluded.length, remainingCount: remaining.length, open: () => setRestoreOpen(true), isDetail: Boolean(detailItem) }); return () => onListMenuChange?.(null) }, [excluded.length, remaining.length, detailItem, onListMenuChange])
-  if (detailItem) return <DetailPage item={detailItem} list={remaining} closet={closet} onOpen={setDetailId} onBack={() => setDetailId(null)} />
+    onDetailChange?.(isDetail)
+  }, [isDetail, onDetailChange])
+
+  // 본문이 바뀌는 프레임에 맞춰 공통 헤더의 목록 버튼과 옷 개수도 갱신합니다.
+  useLayoutEffect(() => {
+    onListMenuChange?.({
+      count: excluded.length,
+      remainingCount: remaining.length,
+      open: openDrawer,
+      onBack: isDetail ? backToList : undefined,
+    })
+    return () => onListMenuChange?.(null)
+  }, [excluded.length, remaining.length, isDetail, onListMenuChange])
 
   return (
-    <div>
-
-      <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={setDetailId} />
-      {/* 수정됨: 제외한 옷 복원 팝업 */}
+    <>
+      {detailItem ? (
+        <DetailPage item={detailItem} list={remaining} closet={closet} onOpen={setDetailId} onBack={backToList} />
+      ) : (
+        <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={setDetailId} />
+      )}
+      {/* 목록과 상세 화면에서 같은 복원 팝업을 사용합니다. */}
       {restoreOpen && (
         <RestoreList
           closet={{ removed: excluded }}
@@ -74,6 +88,6 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
           restore={id => restoreItem(items.find(item => item.id === id))}
         />
       )}
-    </div>
+    </>
   )
 }
