@@ -94,6 +94,41 @@ export async function togglePaper(label, opening, update) {
   }
 }
 
+// 라벨 구멍을 축으로 삼고, 움직이는 옷깃까지의 방향과 거리에 맞춰 원래 끈을 돌립니다.
+function followCollar(label, photo) {
+  const desktop = label.querySelector('.string.show')
+  const string = desktop.offsetWidth ? desktop : label.querySelector('.string-phone')
+  const hole = label.querySelector('.hole')
+  const eyelet = hole.getBoundingClientRect()
+  const cord = string.getBoundingClientRect()
+  string.style.transformOrigin = `${eyelet.left + eyelet.width / 2 - cord.left}px ${eyelet.top + eyelet.height / 2 - cord.top}px`
+
+  function direction() {
+    const tag = hole.getBoundingClientRect()
+    const coat = photo.getBoundingClientRect()
+    const x = coat.left + coat.width / 2 - tag.left - tag.width / 2
+    const y = coat.top + coat.height * .3 - tag.top - tag.height / 2
+    // 끈은 라벨 안에 있으므로 라벨 자체의 회전과 확대를 빼고 계산합니다.
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(label).transform)
+    return new DOMPoint(x, y, 0, 0).matrixTransform(matrix.inverse())
+  }
+  const rest = direction()
+  let frame
+  function update() {
+    const current = direction()
+    const angle = Math.atan2(current.y, current.x) - Math.atan2(rest.y, rest.x)
+    const scale = Math.hypot(current.x, current.y) / Math.hypot(rest.x, rest.y)
+    string.style.transform = `rotate(${angle}rad) scale(${scale})`
+    frame = requestAnimationFrame(update)
+  }
+  frame = requestAnimationFrame(update)
+  return () => {
+    cancelAnimationFrame(frame)
+    string.style.transform = ''
+    string.style.transformOrigin = ''
+  }
+}
+
 // 첫 장이 열리는 동안 옷과 라벨을 각자의 최종 위치로 옮깁니다.
 export function unfoldProduct(page, origin, mode, finish) {
   const find = selector => page.querySelector(selector)
@@ -121,7 +156,7 @@ export function unfoldProduct(page, origin, mode, finish) {
   })
   const cord = find('.label-back .tag-cord')
   Object.assign(cord.style, origin.cord)
-  play(cord, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .1 }], 175)
+  const stopFollowing = followCollar(label, photo)
 
   const px = start.x - target.left - target.width / 2
   const py = start.y - target.top - target.height / 2
@@ -137,7 +172,6 @@ export function unfoldProduct(page, origin, mode, finish) {
     { transform: 'none' },
   ], duration * .92)
   play(heading, [{ opacity: 0 }, { opacity: 1 }], 110, duration * .24)
-  play(find('.hole'), [{ opacity: 0 }, { opacity: 1 }], 85, duration * .5)
   play(find('.label-hinge'), [
     { transform: 'perspective(1300px) rotateX(180deg)' },
     { transform: 'perspective(1300px) rotateX(-3deg)', offset: .83 },
@@ -145,11 +179,14 @@ export function unfoldProduct(page, origin, mode, finish) {
   ], duration * .76, duration * .24)
   play(back, [{ filter: 'brightness(1)' }, { filter: 'brightness(.77)' }], 190, duration * .33)
   play(find('.label-front'), [{ filter: 'brightness(.76)' }, { filter: 'brightness(1)' }], 240, duration * .5)
-  // 처음에는 택이 밑단 앞에 있습니다. 옷깃과 구멍이 자리를 잡으면 원래 끈이 옷 뒤에 나타납니다.
-  play(label, [{ zIndex: 2 }, { zIndex: 2 }, { zIndex: 0 }], duration * .78)
-  for (const el of page.querySelectorAll('.string.show, .string-phone, .fold-bar')) {
-    play(el, [{ opacity: 0 }, { opacity: 1 }], 180, duration * .85)
+  // 밑단에서 택이 떨어지면 옷이 끈 끝을 가리고, 첫 장이 열리며 라벨 구멍이 드러납니다.
+  play(label, [{ zIndex: 2 }, { zIndex: 0 }], 410)
+  const handoff = duration * .3
+  play(cord, [{ opacity: 1 }, { opacity: 0 }], 80, handoff)
+  for (const el of page.querySelectorAll('.string.show, .string-phone')) {
+    play(el, [{ opacity: 0 }, { opacity: 1 }], 80, handoff)
   }
+  if (mode === 'a') play(find('.fold-bar'), [{ opacity: 0 }, { opacity: 1 }], 180, duration * .85)
   for (const el of page.querySelectorAll('.arrow, .count')) {
     play(el, [{ opacity: 0 }, { opacity: 1 }], 215, duration * .7)
   }
@@ -164,6 +201,7 @@ export function unfoldProduct(page, origin, mode, finish) {
   })
   return () => {
     cancelled = true
+    stopFollowing()
     animations.forEach(animation => animation.cancel())
     label.style.transformOrigin = ''
   }

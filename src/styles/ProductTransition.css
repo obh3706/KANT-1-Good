@@ -27,6 +27,7 @@
 
 .detail-page[inert] .label-hinge {
   position: relative;
+  z-index: 1;
   transform-origin: top center;
   transform-style: preserve-3d;
 }
