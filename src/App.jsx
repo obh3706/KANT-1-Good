@@ -5,6 +5,7 @@ import Home from './pages/Home.jsx'
 import ListPage from './pages/ListPage.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
+import OceanBackground from './components/OceanBackground.jsx'
 
 function SearchResults({ onListMenuChange }) {
   const [params] = useSearchParams()
@@ -53,6 +54,7 @@ function App() {
 
   return (
     <>
+      <OceanBackground isMain={isMain} isDetail={Boolean(listMenu?.onBack)} />
       <Header
         isMain={isMain}
         listMenu={listMenu}

@@ -1,15 +1,9 @@
 /* ProductGrid.jsx에서 쓰는 스타일 */
 
-/* 흰 글자가 보이도록 목록 화면의 배경을 어둡게 합니다. */
 body:has(.results, .empty) {
-  --deep: #041429;
   --mint: #70f4e3;
   --gutter: 5.1vw;
   margin: 0;
-  /* 고래 사진 위에 어두운 색을 겹쳐 글자가 잘 보이게 합니다. */
-  background:
-    linear-gradient(180deg, #061f348c, #04203b77 38%, #031328dc 100%) fixed,
-    url('../assets/images/ocean.png') center 9% / cover no-repeat fixed var(--deep);
   min-height: 100svh;
   color: white;
   font: 450 16px/1.5 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;

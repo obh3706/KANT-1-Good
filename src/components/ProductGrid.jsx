@@ -50,7 +50,7 @@ export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, activ
     );
 
   // 여기까지 왔다면 보여줄 옷이 있다는 뜻입니다.
-  // 다시 보기에서도 옷 사진이 먼저 사라지지 않도록 목록을 잠시 숨겨 둡니다.
+  // 상세 전환이 끝나면 목록을 숨기되 복귀할 때 쓸 옷 사진은 유지합니다.
   const hidden = Boolean(activeId && !leaving)
   return (
     <main hidden={hidden} className={hidden ? undefined : 'results'} inert={Boolean(leaving)} style={leaving?.grid}>

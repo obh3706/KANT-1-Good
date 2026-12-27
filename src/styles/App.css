@@ -44,7 +44,11 @@
 .search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }
 #root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */
 @media (max-width: 1000px), (max-height: 600px) {
-  #root:has(.list-page):not(:has(.detail-page)) > .header { position: sticky; background: var(--list-sea); }
+  #root:has(.list-page):not(:has(.detail-page)) > .header {
+    position: sticky;
+    background: #011937a6;
+    backdrop-filter: blur(14px);
+  }
   .search-page.list-page:not(:has(.detail-page)) { padding-top: 0; }
 }
 .list-page .closet-bar { margin-top: 0; }  /* 수정됨: 위 여백 제거 */
@@ -58,29 +62,40 @@
   }
 }
 
-/* 상품 화면 배경: 홈 바다에서 더 깊이 내려간 심해 (수정됨) */
-html body:has(.search-page):not(:has(.detail-page)) {
-  background: var(--list-sea);
-}
-
-body:has(.list-page) {
-  --list-sea: radial-gradient(ellipse 86% 110% at 40% 0%, #124969, #082c4b 42%, #03182f 88%, #041429) fixed;
-}
-
 @media (max-width: 800px) {
   #root:has(.detail-page) > .footer { padding-block: 6px; }
 }
 
-/* 헤더는 고정하고, 홈으로 돌아올 때는 이동 방향만 뒤집습니다. */
+/* 화면 전체를 캡처하지 않고 본문만 이동시켜 뒤쪽 바다의 움직임을 유지합니다. */
+:root {
+  view-transition-name: none;
+  --dive-duration: 1.25s;
+  --dive-ease: cubic-bezier(.3333, 0, .6667, 1);
+}
+#root { isolation: isolate; }
+.home { view-transition-name: home; }
+.search-page { view-transition-name: catalog; }
+#root > .footer { view-transition-name: catalog-footer; }
 .header { view-transition-name: site-header; }
-::view-transition { --page-entry-y: 100%; }
-:root:has(.home)::view-transition { --page-entry-y: -100%; }
-::view-transition-old(root),
-::view-transition-new(root) { mix-blend-mode: normal; animation: 1s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
-::view-transition-old(root) { animation-name: scroll-out; }
-::view-transition-new(root) { animation-name: scroll-in; }
-@keyframes scroll-out { to { transform: translateY(calc(-1 * var(--page-entry-y))); } }
-@keyframes scroll-in { from { transform: translateY(var(--page-entry-y)); } }
+::view-transition-group(site-header) { z-index: 1; }
+
+::view-transition-old(home) { animation: leave-home .4s ease-in both; }
+::view-transition-new(home) { animation: leave-home .4s ease-in calc(var(--dive-duration) - .4s) reverse both; }
+::view-transition-new(catalog),
+::view-transition-new(catalog-footer) {
+  animation: enter-catalog var(--dive-duration) var(--dive-ease) both;
+}
+::view-transition-old(catalog),
+::view-transition-old(catalog-footer) {
+  animation: enter-catalog var(--dive-duration) var(--dive-ease) reverse both;
+}
+@keyframes leave-home { to { opacity: 0; transform: translateY(-24vh); } }
+/* 짧은 화면에서 목록을 내린 뒤에도, 돌아오는 홈 문구에 옷이 겹치지 않게 합니다. */
+@keyframes enter-catalog {
+  from { transform: translateY(100vh); }
+  0%, 30% { opacity: 0; }
+  46% { opacity: 1; }
+}
 
 /* 상품 화면의 Footer는 옷이 없어도 항상 맨 아래에 (수정됨) */
 #root:has(.list-page):not(:has(.detail-page)) { min-height: 100svh; display: flex; flex-direction: column; }  /* 수정됨 */

@@ -5,10 +5,10 @@ import CareLabel from '../components/CareLabel.jsx'
 import { unfoldProduct } from '../utils/productMotion.js'
 import '../styles/DetailPage.css'
 
-export default function DetailPage({ item, list, closet, mode, origin, setOrigin, onBack, onOpen }) {
+export default function DetailPage({ item, list, closet, origin, setOrigin, onBack, onOpen }) {
   const page = useRef(null)
   const index = list.findIndex(entry => entry.id === item.id)
-  const [folded, setFolded] = useState(mode === 'a')
+  const [folded, setFolded] = useState(false)
 
   useLayoutEffect(() => {
     if (!origin) return
@@ -21,17 +21,16 @@ export default function DetailPage({ item, list, closet, mode, origin, setOrigin
     Promise.allSettled(images.filter(img => img.offsetWidth).map(img => img.decode())).then(() => {
       if (cancelled) return
       delete detail.dataset.loading
-      stop = unfoldProduct(detail, origin, mode, () => setOrigin(null))
+      stop = unfoldProduct(detail, origin, () => setOrigin(null))
     })
     return () => {
       cancelled = true
       stop?.()
     }
-  }, [origin, mode, setOrigin])
+  }, [origin, setOrigin])
 
   return (
     <div ref={page} className="page detail-page" inert={Boolean(origin)}>
-      <div className="sea dim" aria-hidden="true" />
       <main className="detail">
         <div className="photo-side">
           <ProductViewer

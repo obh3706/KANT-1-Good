@@ -17,11 +17,6 @@
 /* [0] 팀 프로젝트에 맞춘 공통 모양
    원래 예리샵의 styles.css 에 있던 것 중 상세 화면에 필요한 것만 옮겼어요
    앞에 .detail-page 를 붙여서 상세 화면에만 적용되고, 팀원의 목록·메인 화면 모양은 바뀌지 않아요 */
-#root:has(.detail-page) {
-   --navy: #0a1b33;
-   background: var(--navy);
-}
-
 .detail-page {
    --navy2: #102a4a;
    --mint: #8fe3d6;
@@ -59,39 +54,6 @@
 /* 화살표를 위아래로 뒤집을 때 붙이는 클래스 */
 .detail-page .flip {
    transform: rotate(180deg);
-}
-
-/* 바다 배경: 남색 그라데이션 위 오른쪽에 고래 사진을 얹고, 글자가 잘 보이게 흐리게 해요 */
-.detail-page .sea {
-   position: fixed;
-   inset: 0;
-   z-index: -1;
-   background: linear-gradient(180deg, #0f3157, var(--navy) 70%);
-}
-
-.detail-page .sea::before {
-   content: '';
-   position: absolute;
-   top: 0;
-   right: 0;
-   bottom: 0;
-   width: min(62%, 900px);
-   background: url('../assets/images/whale.jpg') left top / cover no-repeat;
-   -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%), linear-gradient(0deg, transparent, #000 30%);
-   -webkit-mask-composite: source-in;
-   mask-image: linear-gradient(90deg, transparent, #000 35%), linear-gradient(0deg, transparent, #000 30%);
-   mask-composite: intersect;
-}
-
-@media (max-width: 760px) {
-   .detail-page .sea::before {
-      width: 100%;
-      opacity: .5;
-   }
-}
-
-.detail-page .sea.dim {
-   opacity: .45;
 }
 
 /* 상세 화면의 맨 아래 줄도 바다 배경에 맞춰 어둡게 해요 */

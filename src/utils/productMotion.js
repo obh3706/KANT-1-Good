@@ -130,7 +130,7 @@ function followCollar(label, photo) {
 }
 
 // 첫 장이 열리는 동안 옷과 라벨을 각자의 최종 위치로 옮깁니다.
-export function unfoldProduct(page, origin, mode, finish) {
+export function unfoldProduct(page, origin, finish) {
   const find = selector => page.querySelector(selector)
   const photo = find('.viewer img')
   const label = find('.care-label')
@@ -186,13 +186,12 @@ export function unfoldProduct(page, origin, mode, finish) {
   for (const el of page.querySelectorAll('.string.show, .string-phone')) {
     play(el, [{ opacity: 0 }, { opacity: 1 }], 80, handoff)
   }
-  if (mode === 'a') play(find('.fold-bar'), [{ opacity: 0 }, { opacity: 1 }], 180, duration * .85)
   for (const el of page.querySelectorAll('.arrow, .count')) {
     play(el, [{ opacity: 0 }, { opacity: 1 }], 215, duration * .7)
   }
 
-  // B안은 첫 장이 내려오는 중에 다음 두 면도 연달아 펴요.
-  if (mode === 'b') animations.push(animatePaper(label, true, 510))
+  // 첫 장이 내려오는 동안 가격 그래프와 리뷰까지 연달아 펼칩니다.
+  animations.push(animatePaper(label, true, 510))
 
   // 나가기, 옷 변경, 개발 모드의 재마운트 때 이전 애니메이션을 정리해요.
   let cancelled = false

@@ -14,12 +14,6 @@
     color: white;
     overflow: hidden;
 
-    /* 바다 배경 이미지 */
-    background-image: url("../assets/images/ocean.png");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-
     /* 고래 좌표의 반응형 계산 기준 */
     container-type: size;
 }
@@ -364,6 +358,15 @@
 }
 
 
+/* 모바일 배경의 고래 위치에 맞춰 호버 영역도 옮깁니다. */
+@media (max-width: 510px) {
+    .whale-area {
+        left: 64%;
+        top: 35%;
+        transform: translate(-64%, -35%);
+    }
+}
+
 /* =========================
    작은 모바일: 375px 이하
 ========================= */
@@ -400,6 +403,11 @@
     }
 }
 
+/* 터치 화면에서 고래 설명과 아래로 내려가는 링크 사이를 비웁니다. */
+@media (hover: none) and (max-width: 768px) and (min-height: 640px) {
+    .whale-description { padding-bottom: 84px; }
+}
+
 /* 상품 화면으로 가는 링크 (수정됨) */
 .list-link {
     position: absolute;
@@ -420,17 +428,4 @@
 .list-link:hover,
 .list-link:focus-visible {
     color: white;  /* 수정됨: 올리면 또렷하게 */
-}
-
-/* 홈 아래쪽을 심해 색으로 어둡게 해서 상품 화면과 이어지게 해요 (수정됨) */
-.home::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 35%;
-    background: linear-gradient(180deg, transparent, #001234);  /* 수정됨: 상품 화면 위쪽 색과 같게 */
-    pointer-events: none;  /* 수정됨: 아래 요소를 누를 수 있게 */
-    z-index: 1;
 }

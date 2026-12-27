@@ -10,21 +10,8 @@
 .results[inert]:not(:has(+ .detail-page[data-loading])) .product[data-leaving],
 .detail-page[data-loading] { visibility: hidden; }
 
-.results[inert]::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--list-sea);
-}
-
 @keyframes hide-grid {
   to { opacity: 0; }
-}
-
-.detail-page[inert]:not([data-loading]) .sea { animation: fade-sea 500ms both; }
-@keyframes fade-sea {
-  from { opacity: 0; }
 }
 
 .detail-page[inert] .label-hinge {
