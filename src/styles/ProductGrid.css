@@ -92,8 +92,8 @@ body:has(.results, .empty) {
 
 /* 상품 목록 */
 .results {
+  --ticket-width: 202px;
   width: calc(100% - 2 * var(--gutter));
-  max-width: 1510px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -102,12 +102,18 @@ body:has(.results, .empty) {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px 0 14px;
+  padding: 8px 0 28px;
+}
+.toolbar::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ffffff24;
 }
 .toolbar h1 {
-  font-size: clamp(21px, 1.8vw, 29px);
-  font-weight: 680;
-  letter-spacing: -0.04em;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.038em;
   overflow-wrap: anywhere;
 }
 .toolbar .all-items {
@@ -121,19 +127,16 @@ body:has(.results, .empty) {
 
 /* 카드 배치 */
 .board {
-  --size: clamp(182px, calc((100svh - 414px) / 2), 280px);
+  --size: clamp(126px, 40svh - 120px, 340px);
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(23px, 3.5svh, 42px) 2%;
+  gap: clamp(40px, 20svh - 94px, 100px) 3%;
   justify-content: center;
   align-content: center;
-  padding: 8px 0 20px;
+  padding: 8px 0 16px;
 }
 .board .product {
-  width: 32%;
-}
-.board .product img {
-  width: min(100%, var(--size));
+  width: calc(94% / 3);
 }
 .board:is([data-count='2'], [data-count='4']) .product {
   width: 39%;
@@ -149,13 +152,12 @@ body:has(.results, .empty) {
 }
 
 /* 반응형 */
-@media (min-width: 821px) and (max-height: 810px) {
-  .board {
-    --size: clamp(158px, calc((100svh - 382px) / 2), 220px);
-    padding-bottom: 18px;
+@media (min-width: 821px) {
+  .results {
+    max-width: clamp(720px, 130svh, 1440px);
   }
   .toolbar {
-    padding-top: 15px;
+    padding-inline: 4.4%;
   }
 }
 @media (max-width: 820px) {
@@ -165,7 +167,8 @@ body:has(.results, .empty) {
   .board {
     --size: clamp(173px, 31vw, 234px);
     column-gap: 4%;
-    row-gap: 32px;
+    row-gap: 44px;
+    padding-bottom: 24px;
   }
   .board .product,
   .board[data-count='4'] .product,
@@ -180,7 +183,8 @@ body:has(.results, .empty) {
   }
   .toolbar {
     gap: 10px;
-    padding: 22px 0;
+    padding-bottom: 18px;
+    padding-inline: max(8px, 24% - var(--ticket-width) / 2);
   }
   .toolbar h1 {
     font-size: 19px;

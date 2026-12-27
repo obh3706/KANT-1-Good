@@ -35,6 +35,9 @@
    overflow: hidden;
    color: #fff;
    line-height: 1.55;
+   font-weight: 400;
+   letter-spacing: normal;
+   word-break: normal;
 }
 
 /* 상세 본문의 버튼과 사진 기본값 */
@@ -95,6 +98,7 @@
 #root:has(.detail-page)>footer.footer {
    background: #0a1b33;
    color: #c6d4e4;
+   line-height: normal;
 }
 
 #root:has(.detail-page)>footer.footer .price-guide {
@@ -168,6 +172,7 @@
 /* 끈은 라벨을 기준으로 겹쳐요(absolute). 평소에는 투명하게 숨겨 두고, show 가 붙은 한 장만 보여요 */
 .detail-page .string {
    position: absolute;
+   transform-origin: right center;
    right: calc(50% - 6px);
    width: calc((var(--label) / 2 + var(--space) + var(--photo) / 2 + 24px) * 1.03);
    max-width: none;
@@ -255,6 +260,7 @@
 /* 상품 사진: 칸보다 좌우 20px 씩 넓혀서 --photo 크기로 보이게 하고, 아래쪽에 부드러운 그림자를 넣어요 */
 .detail-page .viewer img {
    width: calc(100% + 40px);
+   aspect-ratio: 900 / 915;
    max-width: none;
    margin: 0 -20px;
    filter: drop-shadow(0 18px 24px #0007);
@@ -308,15 +314,32 @@
 /* ⚠️ 노트 2 clip-path : 꼭짓점 6개를 이어서 위쪽 두 모서리를 16px 씩 잘라요 */
 .detail-page .label-body {
    position: relative;
-   background: var(--paper);
    color: var(--ink);
-   padding: 40px 24px 0;
    border-radius: 4px;
+   overflow: clip;
+}
+
+/* 전환 중에만 뒤집히는 택이 종이 밖으로 나올 수 있어요. */
+.detail-page[inert] .label-body {
+   overflow: visible;
+}
+
+.detail-page .label-heading {
+   position: relative;
+   display: flow-root;
+   background: var(--paper);
+   padding: 40px 24px 0;
    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
 }
 
+.detail-page .price-panel {
+   background: var(--paper);
+   box-shadow: 0 -1px var(--paper);
+   padding: 0 24px;
+}
+
 /* 라벨을 접었을 때: 가격 아래에 36px 만 남기고 종이가 끝나요. 이 자리에 "라벨 꺼내기" 상자가 걸쳐요 */
-.detail-page .care-label.folded .label-body {
+.detail-page .care-label.folded .price-panel {
    padding-bottom: 36px;
 }
 
@@ -348,10 +371,16 @@
    background: #cdebdf;
 }
 
-/* [4] 라벨을 펼쳤을 때만 보이는 부분: 좌우 여백 24px 만큼 넓혀서 점선이 라벨 끝까지 닿게 해요. 위쪽 8px 은 가격과 점선 사이의 간격이에요 */
-.detail-page .more {
-   margin: 0 -24px;
+/* [4] 기존 라벨의 간격은 유지하고 그래프와 리뷰가 따로 접히게 해요. */
+.detail-page .chart-panel {
+   background: var(--paper);
    padding: 12px 24px 0;
+}
+
+.detail-page .review-panel {
+   background: var(--paper);
+   padding: 0 24px;
+   display: flow-root;
 }
 
 /* [5] 라벨 안의 글자와 버튼
@@ -453,7 +482,7 @@
 }
 
 /* 현재 판매 가격: 화면 크기에 맞춰 27px~32px 사이로 조절되는 굵은 글자. 가격, 할인율, 무료배송을 한 줄에 놓아요 */
-.detail-page .price {
+.detail-page p.price {
    display: flex;
    flex-wrap: wrap;
    align-items: baseline;

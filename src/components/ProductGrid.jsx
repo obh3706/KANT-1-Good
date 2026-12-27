@@ -1,5 +1,4 @@
-// lucide-react 아이콘 라이브러리에서 아이콘 3개를 가져옵니다: 그래프, 아래 화살표, 되돌리기
-import { ChartNoAxesCombined, ChevronDown, Undo2 } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 // 옷 한 벌을 카드 모양으로 보여주는 컴포넌트를 가져옵니다. './'는 같은 폴더라는 뜻입니다.
 import ProductCard from './ProductCard.jsx';
 // ProductGrid 전용 스타일을 가져옵니다.
@@ -10,7 +9,7 @@ import '../styles/ProductGrid.css';
 //   closet: 옷 목록과 관련 상태를 묶은 객체
 //   search: 검색을 실행하는 함수
 //   openDrawer: 복원용 서랍 창을 여는 함수
-export function ProductGrid({ closet, search, openDrawer, onOpen }) {
+export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, activeId }) {
   // closet 객체에서 필요한 값만 꺼내 씁니다. (구조 분해 할당)
   //   visible: 화면에 보여줄 옷 배열
   //   query: 사용자가 입력한 검색어
@@ -51,15 +50,15 @@ export function ProductGrid({ closet, search, openDrawer, onOpen }) {
     );
 
   // 여기까지 왔다면 보여줄 옷이 있다는 뜻입니다.
+  // 다시 보기에서도 옷 사진이 먼저 사라지지 않도록 목록을 잠시 숨겨 둡니다.
+  const hidden = Boolean(activeId && !leaving)
   return (
-    <main className="results">
+    <main hidden={hidden} className={hidden ? undefined : 'results'} inert={Boolean(leaving)} style={leaving?.grid}>
       {/* 제목과 버튼이 있는 상단 도구 막대 */}
       <div className="toolbar">
-        {/* 검색어가 있으면 '검색어' 검색 결과, 없으면 전체 패딩. +는 문자열을 이어 붙입니다. */}
-        <h1>{query ? '‘' + query + '’ 검색 결과' : '전체 패딩'}</h1>
+        <h1>{query ? `‘${query}’ 검색 결과` : '어떤 옷을 남길까요?'}</h1>
         {/* 목록이 걸러진 상태일 때만 "전체 보기" 버튼을 보여줍니다. */}
         {closet.narrowed && all}
-        
       </div>
       {/* 카드를 늘어놓는 판. data-count에 옷 개수를 담아 CSS에서 활용할 수 있습니다. */}
       <div className="board" data-count={visible.length}>
@@ -67,15 +66,16 @@ export function ProductGrid({ closet, search, openDrawer, onOpen }) {
         {visible.map((item) => (
           // key는 React가 카드들을 구분하는 고유 번호입니다.
           // item(옷 정보)과 제외 버튼이 실행할 함수를 카드에 전달합니다.
-      <ProductCard
-        key={item.id}
-        item={item}
-        locked={closet.locked.includes(item.id)}
-        onToggle={() => closet.toggleLock(item.id)}
-        onRemove={() => closet.remove(item.id)}
-      onOpen={() => onOpen(item.id)}
-      />
-  ))}
+          <ProductCard
+            key={item.id}
+            item={item}
+            leaving={Boolean(leaving) && activeId === item.id}
+            locked={closet.locked.includes(item.id)}
+            onToggle={() => closet.toggleLock(item.id)}
+            onRemove={() => closet.remove(item.id)}
+            onOpen={event => onOpen(item.id, event.currentTarget)}
+          />
+        ))}
       </div>
     </main>
   );
