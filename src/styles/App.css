@@ -63,19 +63,16 @@ html body:has(.search-page):not(:has(.detail-page)) {
   html:has(.list-page):not(:has(.detail-page)) body { height: 100svh; min-height: 0; overflow: hidden; }  /* 수정됨: 화면이 위아래로 움직이지 않게 */
 }
 
-/* 홈 → 전체 상품: 바다 아래로 내려가듯 넘어가기 (수정됨) */
-.header { view-transition-name: site-header; }  /* 수정됨: 헤더는 움직이지 않게 */
+/* 헤더는 고정하고, 홈으로 돌아올 때는 이동 방향만 뒤집습니다. */
+.header { view-transition-name: site-header; }
+::view-transition { --page-entry-y: 100%; }
+:root:has(.home)::view-transition { --page-entry-y: -100%; }
 ::view-transition-old(root),
-::view-transition-new(root) { mix-blend-mode: normal; animation: 1s cubic-bezier(0.45, 0.05, 0.25, 1) both; }  /* 수정됨: 원래 속도 1초, 시작은 덜 뻣뻣하게 */
+::view-transition-new(root) { mix-blend-mode: normal; animation: 1s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
 ::view-transition-old(root) { animation-name: scroll-out; }
 ::view-transition-new(root) { animation-name: scroll-in; }
-@keyframes scroll-out { to { transform: translateY(-100%); } }  /* 수정됨: 홈이 위로 밀려 올라가고 */
-@keyframes scroll-in { from { transform: translateY(100%); } }  /* 수정됨: 상품 화면이 바로 이어서 올라와요 */
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none; }  /* 수정됨: 움직임 줄이기 설정이면 바로 전환 */
-}
+@keyframes scroll-out { to { transform: translateY(calc(-1 * var(--page-entry-y))); } }
+@keyframes scroll-in { from { transform: translateY(var(--page-entry-y)); } }
 
 /* 상품 화면의 Footer는 옷이 없어도 항상 맨 아래에 (수정됨) */
 #root:has(.list-page):not(:has(.detail-page)) { min-height: 100svh; display: flex; flex-direction: column; }  /* 수정됨 */

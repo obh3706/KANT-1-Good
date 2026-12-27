@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom"; // 수정됨
 import "../styles/Home.css";
 import { items } from "../data/items.js";
 
-export default function Home() {
+export default function Home({ onListClick }) {
     // 검색어 저장 및 변경
     const [검색어, 검색어변경] = useState("");
 
@@ -19,20 +19,6 @@ export default function Home() {
             사진.decode().catch(() => {});
         });
     }, []);
-
-    // 수정됨: 전체 상품 화면으로 부드럽게 넘어가기
-    function 상품화면가기(e) {
-
-        // 이 기능을 지원하지 않는 브라우저는 그냥 바로 이동
-        if (!document.startViewTransition) return;
-
-        e.preventDefault();
-        document.startViewTransition(() => {
-            navigate("/list");
-            // 새 화면이 그려질 시간을 잠깐 기다려요
-            return new Promise((끝) => setTimeout(끝, 30));
-        });
-    }
 
     // 검색하기 함수
     function 검색하기(e) {
@@ -119,7 +105,7 @@ export default function Home() {
             </div>
 
             {/* 상품 화면으로 가기 (수정됨: 화면 가운데 아래로 옮김) */}
-            <Link to="/list" className="list-link" onClick={상품화면가기}>
+            <Link to="/list" className="list-link" onClick={onListClick}>
                 <span>전체 상품 보기</span>  {/* 수정됨: V 위에 글자 */}
                 {/* 수정됨: 글자 대신 넓은 V 모양 */}
                 <svg width="80" height="28" viewBox="0 0 80 28" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
