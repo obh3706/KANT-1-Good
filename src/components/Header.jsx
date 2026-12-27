@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import "../styles/Header.css";
 import 소리파일 from "../assets/audio/audio.mp3";
 
-export default function Header({ children, isMain, listMenu }) {
+export default function Header({ children, isMain, listMenu, onHomeClick }) {
   // 바다 소리 재생 상태
   const [소리재생, 소리재생변경] = useState(false);
 
@@ -35,7 +35,7 @@ export default function Header({ children, isMain, listMenu }) {
   return (
     <header className="header">
       {/* 왼쪽 YERI 로고 */}
-      <Link to="/" className="header-logo">
+      <Link to="/" className="header-logo" onClick={onHomeClick}>
         YERI
       </Link>
       {children}
