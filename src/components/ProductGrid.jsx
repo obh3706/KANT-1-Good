@@ -50,8 +50,10 @@ export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, activ
     );
 
   // 여기까지 왔다면 보여줄 옷이 있다는 뜻입니다.
+  // 다시 보기에서도 옷 사진이 먼저 사라지지 않도록 목록을 잠시 숨겨 둡니다.
+  const hidden = Boolean(activeId && !leaving)
   return (
-    <main className="results" inert={Boolean(leaving)} style={leaving?.grid}>
+    <main hidden={hidden} className={hidden ? undefined : 'results'} inert={Boolean(leaving)} style={leaving?.grid}>
       {/* 제목과 버튼이 있는 상단 도구 막대 */}
       <div className="toolbar">
         <h1>{query ? `‘${query}’ 검색 결과` : '어떤 옷을 남길까요?'}</h1>

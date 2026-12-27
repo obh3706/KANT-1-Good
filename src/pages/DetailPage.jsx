@@ -12,7 +12,21 @@ export default function DetailPage({ item, list, closet, mode, origin, setOrigin
 
   useLayoutEffect(() => {
     if (!origin) return
-    return unfoldProduct(page.current, origin, mode, () => setOrigin(null))
+    const detail = page.current
+    let cancelled = false
+    let stop
+    // 처음 들어올 때도 옷과 끈이 모두 준비된 프레임에서 전환을 시작합니다.
+    const images = [...detail.querySelectorAll('.viewer img, .string.show, .string-phone')]
+    detail.dataset.loading = ''
+    Promise.allSettled(images.filter(img => img.offsetWidth).map(img => img.decode())).then(() => {
+      if (cancelled) return
+      delete detail.dataset.loading
+      stop = unfoldProduct(detail, origin, mode, () => setOrigin(null))
+    })
+    return () => {
+      cancelled = true
+      stop?.()
+    }
   }, [origin, mode, setOrigin])
 
   return (

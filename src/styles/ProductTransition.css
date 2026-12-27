@@ -6,7 +6,9 @@
   animation: hide-grid 310ms ease-in both;
 }
 
-.product[data-leaving] { visibility: hidden; }
+.results[inert]:has(+ .detail-page[data-loading]) { animation-play-state: paused; }
+.results[inert]:not(:has(+ .detail-page[data-loading])) .product[data-leaving],
+.detail-page[data-loading] { visibility: hidden; }
 
 .results[inert]::before {
   content: '';
@@ -20,7 +22,7 @@
   to { opacity: 0; }
 }
 
-.detail-page[inert] .sea { animation: fade-sea 500ms both; }
+.detail-page[inert]:not([data-loading]) .sea { animation: fade-sea 500ms both; }
 @keyframes fade-sea {
   from { opacity: 0; }
 }

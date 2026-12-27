@@ -128,10 +128,8 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
 
   return (
     <>
-      {(!detailItem || origin) && (
-        <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={openDetail}
-          leaving={origin} activeId={detailId} />
-      )}
+      <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={openDetail}
+        leaving={origin} activeId={detailId} />
       {detailItem && (
         <DetailPage key={detailId} item={detailItem} list={closet.visible} closet={closet}
           mode={mode} origin={origin} setOrigin={setOrigin} onBack={backToList}
