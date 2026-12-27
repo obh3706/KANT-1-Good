@@ -25,9 +25,7 @@
   .closet-bar { display: flex; gap: 16px; max-width: 960px; margin: 24px auto 0; padding: 0 16px; }
 
   .search-page:not(:has(.detail-page)) { padding-top: 110px; }
-  #root:has(.detail-page) > .header { display: none; }
-  .detail-page .header-logo, .detail-page .guide-button, .detail-page .sound-button { color: #162e3b; }
-  .detail-page .header-divider { background-color: #162e3b60; }
+  #root:has(.detail-page) > .header { position: relative; flex: none; }
   #root:has(.detail-page) > .footer { background: #fff; color: #52636b; }
   #root:has(.detail-page) > .footer .price-guide { color: #52636b; }
   #root:has(.detail-page) { min-height: 100vh; display: flex; flex-direction: column; }
@@ -39,6 +37,10 @@
 /* 상품 목록 화면(/list): 위쪽 여백을 줄이고 화면을 꽉 채워요 (수정됨) */
 .search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }  /* 수정됨: 위가 넓어 보여서 110px → 84px */
 #root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */
+@media (max-width: 560px) {
+  #root:has(.list-page):not(:has(.detail-page)) > .header { position: sticky; background: #001234; }
+  .search-page.list-page:not(:has(.detail-page)) { padding-top: 0; }
+}
 .list-page .closet-bar { margin-top: 0; }  /* 수정됨: 위 여백 제거 */
 .list-page .toolbar { padding: 8px 0; }  /* 수정됨: 제목 위아래 여백 줄이기 */
 

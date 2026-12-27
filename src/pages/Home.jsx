@@ -1,15 +1,12 @@
 import Footer from "../components/Footer.jsx";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom"; // 수정됨
+import { Link } from "react-router-dom";
 import "../styles/Home.css";
 import { items } from "../data/items.js";
 
-export default function Home({ onListClick }) {
+export default function Home({ onListClick, onSearch }) {
     // 검색어 저장 및 변경
     const [검색어, 검색어변경] = useState("");
-
-    // 페이지 이동 기능
-    const navigate = useNavigate();
 
     // 수정됨: 옷 사진을 미리 불러와서, 넘어갈 때 버벅이지 않게 해요
     useEffect(() => {
@@ -28,7 +25,7 @@ export default function Home({ onListClick }) {
 
         // 검색어가 비어 있지 않으면 검색 페이지로 이동
         if (검색어.trim() !== "") {
-            navigate(`/search?keyword=${encodeURIComponent(검색어)}`);
+            onSearch(검색어);
         }
     }
 
