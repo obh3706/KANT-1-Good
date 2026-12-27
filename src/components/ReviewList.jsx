@@ -31,7 +31,7 @@ function ReviewList(props) {
         </button>
       </div>
       <ul>
-        {/* 리뷰마다 별점과 내용을 나란히 보여요. */}
+        {/* 리뷰마다 별점 아래에 내용을 보여요. */}
         {shown.map((review) => (
           <li key={review.content}>
             {/* 별점 개수만큼 ★ 를 반복해서 보여줘요 ('★'.repeat(3) → "★★★") */}

@@ -25,14 +25,13 @@
   from { opacity: 0; }
 }
 
-.label-hinge {
+.detail-page[inert] .label-hinge {
   position: relative;
   transform-origin: top center;
   transform-style: preserve-3d;
-  margin-top: -.5px;
 }
 
-.label-front,
+.detail-page[inert] .label-front,
 .label-back {
   backface-visibility: hidden;
 }
@@ -57,58 +56,36 @@
 
 .label-back[data-locked="true"] .ticket { background: #dfff59; }
 
-/* 두 면의 높이는 같게 두고, 가운데 접힌 선이 뒤로 들어가게 합니다. */
+/* 같은 종이를 양쪽에서 접습니다. 두 면의 실제 높이는 상품과 줄바꿈에 따라 달라집니다. */
 @property --paper-open {
   syntax: '<number>';
   inherits: true;
   initial-value: 1;
 }
 
-.label-more, .label-actions {
-  display: grid;
-  grid-template-rows: 1fr;
-  overflow: clip;
-  --paper-open: 1;
-}
-
-.label-actions { opacity: 1; }
-.folded .label-actions { opacity: 0; }
-
-.folded :is(.label-more, .label-actions) {
-  grid-template-rows: 0fr;
-  --paper-open: 0;
-}
-
-.label-clip {
-  min-height: 0;
-}
-
-.label-panels {
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  perspective: 980px;
-  perspective-origin: 50% 0;
+.more[data-moving] {
+  --depth: 5;
   --angle: acos(clamp(0, var(--paper-open), 1));
+  /* 원근으로 짧아진 만큼 리뷰를 위로 당겨 접힌 선을 맞춥니다. */
+  --projected: calc(var(--paper-open) / (1 + sin(var(--angle)) / var(--depth)));
 }
 
-.label-panels .chart-box {
-  transform-origin: 50% 0;
-  transform: rotateX(calc(-1 * var(--angle)));
+.more[data-moving] .chart-panel {
+  transform-origin: top center;
+  transform: perspective(calc(var(--chart-height) * var(--depth))) rotateX(calc(-1 * var(--angle)));
 }
 
-.label-panels .reviews {
-  transform-origin: 50% 100%;
-  transform: translateY(calc(-200% * (1 - var(--paper-open)))) rotateX(var(--angle));
+.more[data-moving] .review-panel {
+  transform-origin: bottom center;
+  transform: translateY(calc((var(--projected) - 1) * (var(--chart-height) + var(--review-height))))
+             perspective(calc(var(--review-height) * var(--depth))) rotateX(var(--angle));
 }
 
-.label-panels > div {
+.more[data-moving] > div {
   position: relative;
-  background: var(--paper);
-  border-top: 1px dashed var(--crease);
-  padding-inline: var(--label-padding);
 }
 
-.label-panels > div::after {
+.more[data-moving] > div::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -117,11 +94,4 @@
   background: linear-gradient(180deg, transparent, #33261887);
 }
 
-.label-panels .reviews::after { transform: scaleY(-1); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .label-more, .label-actions {
-    transition: grid-template-rows .56s ease-in-out, --paper-open .56s ease-in-out, opacity .35s;
-  }
-  .pull svg { transition: transform .27s; }
-}
+.more[data-moving] .review-panel::after { transform: scaleY(-1); }

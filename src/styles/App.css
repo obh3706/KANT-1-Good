@@ -34,6 +34,12 @@
   .search-page:has(> .detail-page) { flex: 1; min-height: 0; }
   .search-page > .detail-page { height: 100%; min-height: 0; overflow-y: auto; }
   .search-page > .detail-page .detail { padding: 8px 0; }
+  /* 펼친 라벨의 위로 올라가는 끈까지 스크롤 영역 안에 놓습니다. */
+  @media (min-width: 801px) {
+    .search-page > .detail-page .detail:has(.care-label:not(.folded)) {
+      padding-top: calc(112px - var(--photo) * .0675);
+    }
+  }
 /* 고정 헤더가 차지하는 공간을 비워 둡니다. */
 .search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }
 #root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */

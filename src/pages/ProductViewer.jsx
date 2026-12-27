@@ -42,7 +42,8 @@ function ProductViewer(props) {
       </button>
 
       {/* 옷 사진: src 는 사진 파일 위치, alt 는 사진이 안 보일 때 대신 나오는 옷 이름 */}
-      <img src={props.item.image} alt={props.item.name} />
+      {/* detailImage: 목이 모두 같은 자리에 오게 맞춘 상세용 사진. 그래서 끈이 어느 옷에서나 목에 닿아요 */}
+      <img src={props.item.detailImage} alt={props.item.name} />
 
       {/* 다음 버튼 › : 누르면 DetailPage 의 goNext 가 실행돼요. 마지막 옷이면 꺼져요 */}
       <button type="button" className="arrow" onClick={props.onNext} disabled={isLast} aria-label="다음 옷">
