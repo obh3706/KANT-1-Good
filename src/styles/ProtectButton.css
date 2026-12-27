@@ -2,7 +2,7 @@
 .product .protect {
     position: absolute;
     top: 4%;
-    right: max(2%, calc(50% - var(--size, 240px) * 0.6 - 9px));
+    right: max(0px, var(--action-inset) + var(--shift));
     display: flex;
     justify-content: center;
     align-items: center;

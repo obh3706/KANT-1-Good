@@ -34,35 +34,28 @@
   .search-page:has(> .detail-page) { flex: 1; min-height: 0; }
   .search-page > .detail-page { height: 100%; min-height: 0; overflow-y: auto; }
   .search-page > .detail-page .detail { padding: 8px 0; }
-/* 상품 목록 화면(/list): 위쪽 여백을 줄이고 화면을 꽉 채워요 (수정됨) */
-.search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }  /* 수정됨: 위가 넓어 보여서 110px → 84px */
+/* 고정 헤더가 차지하는 공간을 비워 둡니다. */
+.search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }
 #root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */
-@media (max-width: 560px) {
-  #root:has(.list-page):not(:has(.detail-page)) > .header { position: sticky; background: #001234; }
+@media (max-width: 560px), (max-height: 600px) {
+  #root:has(.list-page):not(:has(.detail-page)) > .header { position: sticky; background: var(--list-sea); }
   .search-page.list-page:not(:has(.detail-page)) { padding-top: 0; }
 }
 .list-page .closet-bar { margin-top: 0; }  /* 수정됨: 위 여백 제거 */
-.list-page .toolbar { padding: 8px 0; }  /* 수정됨: 제목 위아래 여백 줄이기 */
 
 @media (min-width: 821px) {
   #root:has(.list-page) > .footer { padding-top: 8px; }  /* 수정됨: 위 여백만 줄이기 (아래 여백은 홈과 같게) */
-  .list-page .results { max-width: none; }  /* 수정됨: 가로 폭을 화면에 꽉 차게 */
-  .list-page .board:is([data-count='4'], [data-count='5'], [data-count='6']) {
-    --size: clamp(110px, calc((100svh - 370px) / 2), 380px);  /* 수정됨: 스크롤 없이 두 줄이 한 화면에 들어가게 */
-    gap: 24px 2%;  /* 수정됨: 줄 간격 고정 */
-    padding-bottom: 8px;  /* 수정됨: 아래 여백 줄이기 */
+  .list-page:has(> .results) {
+    flex: 1;
+    display: flex;
+    align-items: center;
   }
 }
 
 /* 상품 화면 배경: 홈 바다에서 더 깊이 내려간 심해 (수정됨) */
 html body:has(.search-page):not(:has(.detail-page)) {
-  background: linear-gradient(180deg, #001234 0%, #061429 45%) fixed #061429;  /* 수정됨: 홈 아래쪽 색에서 이어져 #061429 심해로 */
-}
-
-/* 상품 화면은 스크롤되지 않게 고정 (수정됨) */
-@media (min-width: 821px) {
-  html:has(.list-page):not(:has(.detail-page)),
-  html:has(.list-page):not(:has(.detail-page)) body { height: 100svh; min-height: 0; overflow: hidden; }  /* 수정됨: 화면이 위아래로 움직이지 않게 */
+  --list-sea: radial-gradient(ellipse 86% 110% at 40% 0%, #124969, #082c4b 42%, #03182f 88%, #041429) fixed;
+  background: var(--list-sea);
 }
 
 /* 헤더는 고정하고, 홈으로 돌아올 때는 이동 방향만 뒤집습니다. */
