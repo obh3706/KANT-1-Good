@@ -3,6 +3,27 @@ import { Link } from "react-router-dom";
 import "../styles/Header.css";
 import 소리파일 from "../assets/audio/audio.mp3";
 
+function TagPreview({ mode, onMode, onReplay, busy }) {
+  return (
+    <div className="tag-preview" role="group" aria-label="라벨 펼침 방식 비교">
+      <div className="tag-preview-modes">
+        <button type="button" aria-pressed={mode === "a"} disabled={busy} onClick={() => onMode("a")}>
+          <b>A</b> 직접 펼치기
+        </button>
+        <button type="button" aria-pressed={mode === "b"} disabled={busy} onClick={() => onMode("b")}>
+          <b>B</b> 자동 펼치기
+        </button>
+      </div>
+      <button className="tag-replay" type="button" aria-label="라벨 전환 다시 보기" disabled={busy} onClick={onReplay}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6" />
+        </svg>
+        <span>다시 보기</span>
+      </button>
+    </div>
+  );
+}
+
 export default function Header({ isMain, listMenu, onHomeClick }) {
   const menu = isMain ? null : listMenu;
 
@@ -50,6 +71,8 @@ export default function Header({ isMain, listMenu, onHomeClick }) {
         )}
       </div>
 
+      {menu?.preview && <TagPreview {...menu.preview} />}
+
       {/* 오른쪽 메뉴 */}
       <div className="header-menu">
         {/* 사용 가이드 버튼 */}
@@ -96,6 +119,7 @@ export default function Header({ isMain, listMenu, onHomeClick }) {
         <button
           type="button"
           className="sound-button"
+          aria-label="바다 소리"
           onClick={소리변경}
           aria-pressed={소리재생}
         >

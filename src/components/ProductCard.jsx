@@ -1,9 +1,24 @@
 import '../styles/ProductCard.css'
 import ProtectButton from './ProtectButton.jsx'
 
-export default function ProductCard({ item, locked, onToggle, onRemove, onOpen }) {
+export function PriceTag({ item, duplicate = false }) {
   return (
-    <div className="product" data-id={item.id} data-locked={locked}>
+    <span className="hang-tag">
+      <span className="ticket">
+        <span className="name">{item.name}</span>
+        <strong className="price" id={duplicate ? undefined : `price-${item.id}`}>{item.price.toLocaleString()}원</strong>
+      </span>
+      <svg className="tag-cord" viewBox="0 0 64 58" fill="none" aria-hidden="true">
+        <path d="M62 56C44 51 5 53 6 26Q6 14 21 6C11 24 40 34 62 56" />
+        <path d="M58 52L55 56M61 54L59 57" />
+      </svg>
+    </span>
+  )
+}
+
+export default function ProductCard({ item, locked, onToggle, onRemove, onOpen, leaving }) {
+  return (
+    <div className="product" data-id={item.id} data-locked={locked} data-leaving={leaving || undefined}>
       <button
         type="button"
         className="product-open"
@@ -12,16 +27,7 @@ export default function ProductCard({ item, locked, onToggle, onRemove, onOpen }
         aria-describedby={`price-${item.id}`}
       >
         <img src={item.image} alt="" />
-        <span className="hang-tag">
-          <span className="ticket">
-            <span className="name">{item.name}</span>
-            <strong className="price" id={`price-${item.id}`}>{item.price.toLocaleString()}원</strong>
-          </span>
-          <svg className="tag-cord" viewBox="0 0 64 58" fill="none" aria-hidden="true">
-            <path d="M62 56C44 51 5 53 6 26Q6 14 21 6C11 24 40 34 62 56" />
-            <path d="M58 52L55 56M61 54L59 57" />
-          </svg>
-        </span>
+        <PriceTag item={item} />
       </button>
 
       <button className="remove" onClick={onRemove} disabled={locked}>제외</button>

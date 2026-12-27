@@ -37,7 +37,7 @@
 /* 고정 헤더가 차지하는 공간을 비워 둡니다. */
 .search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }
 #root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */
-@media (max-width: 560px), (max-height: 600px) {
+@media (max-width: 1000px), (max-height: 600px) {
   #root:has(.list-page):not(:has(.detail-page)) > .header { position: sticky; background: var(--list-sea); }
   .search-page.list-page:not(:has(.detail-page)) { padding-top: 0; }
 }
@@ -45,7 +45,7 @@
 
 @media (min-width: 821px) {
   #root:has(.list-page) > .footer { padding-top: 8px; }  /* 수정됨: 위 여백만 줄이기 (아래 여백은 홈과 같게) */
-  .list-page:has(> .results) {
+  .list-page:has(> .results):not(:has(.detail-page)) {
     flex: 1;
     display: flex;
     align-items: center;
@@ -54,8 +54,15 @@
 
 /* 상품 화면 배경: 홈 바다에서 더 깊이 내려간 심해 (수정됨) */
 html body:has(.search-page):not(:has(.detail-page)) {
-  --list-sea: radial-gradient(ellipse 86% 110% at 40% 0%, #124969, #082c4b 42%, #03182f 88%, #041429) fixed;
   background: var(--list-sea);
+}
+
+body:has(.list-page) {
+  --list-sea: radial-gradient(ellipse 86% 110% at 40% 0%, #124969, #082c4b 42%, #03182f 88%, #041429) fixed;
+}
+
+@media (max-width: 800px) {
+  #root:has(.detail-page) > .footer { padding-block: 6px; }
 }
 
 /* 헤더는 고정하고, 홈으로 돌아올 때는 이동 방향만 뒤집습니다. */

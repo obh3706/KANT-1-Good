@@ -1,91 +1,127 @@
-/* 목록에서 누른 옷과 택만 상세 화면의 사진, 라벨에 연결합니다. */
-.opening-product .product-open[data-opening] img,
-.opening-product .viewer img {
-  view-transition-name: product-photo;
+/* 목록의 나머지 옷은 그 자리에서 흐려지고 선택한 옷만 상세 화면으로 넘어갑니다. */
+.results[inert] {
+  position: fixed;
+  margin: 0;
+  z-index: 0;
+  animation: hide-grid 310ms ease-in both;
 }
 
-.opening-product .product-open[data-opening] .hang-tag,
-.opening-product .care-label {
-  view-transition-name: product-tag;
+.product[data-leaving] { visibility: hidden; }
+
+.results[inert]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--list-sea);
 }
 
-.opening-product {
-  --unfold-time: 720ms;
+@keyframes hide-grid {
+  to { opacity: 0; }
 }
 
-/* 홈과 목록 사이의 세로 이동은 이 전환에서만 제외합니다. */
-.opening-product::view-transition-old(root) {
-  animation: reveal-detail 300ms ease-in reverse both;
-}
-
-.opening-product::view-transition-new(root) {
-  animation: reveal-detail 420ms ease-out both;
-}
-
-::view-transition-group(product-photo),
-::view-transition-group(product-tag) {
-  animation-duration: var(--unfold-time);
-  animation-timing-function: cubic-bezier(.28, .05, .18, 1);
-}
-
-/* 목록에서는 택이 밑단 앞에, 상세에서는 라벨 끈이 옷깃 뒤에 놓입니다. */
-.opening-product::view-transition {
-  animation: tag-depth var(--unfold-time) linear both;
-}
-
-::view-transition-group(product-photo) {
-  z-index: 2;
-}
-
-::view-transition-group(product-tag) {
-  z-index: var(--tag-depth);
-}
-
-@keyframes tag-depth {
-  from { --tag-depth: 3; }
-  to { --tag-depth: 1; }
-}
-
-::view-transition-old(product-photo),
-::view-transition-new(product-photo) {
-  animation-duration: 115ms;
-  animation-delay: 45ms;
-  animation-fill-mode: both;
-}
-
-/* 택이 이동하는 동안 앞면이 들리고, 뒤에서 케어라벨이 아래로 펼쳐집니다. */
-::view-transition-old(product-tag) {
-  transform-origin: top center;
-  animation: lift-ticket var(--unfold-time) both;
-}
-
-::view-transition-new(product-tag) {
-  transform-origin: top center;
-  animation: unfold-label var(--unfold-time) both;
-}
-
-.opening-product .care-label :is(.string.show, .string-phone, .fold-bar) {
-  animation: reveal-detail 220ms 490ms both;
-}
-
-@keyframes reveal-detail {
+.detail-page[inert] .sea { animation: fade-sea 500ms both; }
+@keyframes fade-sea {
   from { opacity: 0; }
-  to { opacity: 1; }
 }
 
-@keyframes lift-ticket {
-  0%, 18% { opacity: 1; transform: perspective(850px) rotateX(0); }
-  34% { opacity: 1; }
-  40%, 100% { opacity: 0; transform: perspective(850px) rotateX(88deg); }
+.label-hinge {
+  position: relative;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  margin-top: -.5px;
 }
 
-@keyframes unfold-label {
-  0%, 34% {
-    opacity: 0;
-    transform: perspective(850px) rotateX(-84deg);
-    filter: brightness(.75);
+.label-front,
+.label-back {
+  backface-visibility: hidden;
+}
+
+.label-back {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  transform: rotateX(180deg);
+  font: 450 16px/1.5 'Pretendard Variable', sans-serif;
+  letter-spacing: -.022em;
+  word-break: keep-all;
+}
+
+.label-back .hang-tag {
+  display: block;
+  transform-origin: top left;
+  margin: 0;
+  transition: none;
+  filter: none;
+}
+
+.label-back[data-locked="true"] .ticket { background: #dfff59; }
+
+/* 두 면의 높이는 같게 두고, 가운데 접힌 선이 뒤로 들어가게 합니다. */
+@property --paper-open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.label-more, .label-actions {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: clip;
+  --paper-open: 1;
+}
+
+.label-actions { opacity: 1; }
+.folded .label-actions { opacity: 0; }
+
+.folded :is(.label-more, .label-actions) {
+  grid-template-rows: 0fr;
+  --paper-open: 0;
+}
+
+.label-clip {
+  min-height: 0;
+}
+
+.label-panels {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  perspective: 980px;
+  perspective-origin: 50% 0;
+  --angle: acos(clamp(0, var(--paper-open), 1));
+}
+
+.label-panels .chart-box {
+  transform-origin: 50% 0;
+  transform: rotateX(calc(-1 * var(--angle)));
+}
+
+.label-panels .reviews {
+  transform-origin: 50% 100%;
+  transform: translateY(calc(-200% * (1 - var(--paper-open)))) rotateX(var(--angle));
+}
+
+.label-panels > div {
+  position: relative;
+  background: var(--paper);
+  border-top: 1px dashed var(--crease);
+  padding-inline: var(--label-padding);
+}
+
+.label-panels > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(1 - var(--paper-open));
+  background: linear-gradient(180deg, transparent, #33261887);
+}
+
+.label-panels .reviews::after { transform: scaleY(-1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .label-more, .label-actions {
+    transition: grid-template-rows .56s ease-in-out, --paper-open .56s ease-in-out, opacity .35s;
   }
-  41% { opacity: 1; }
-  80% { transform: perspective(850px) rotateX(4deg); }
-  100% { transform: perspective(850px) rotateX(0); filter: brightness(1); }
+  .pull svg { transition: transform .27s; }
 }

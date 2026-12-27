@@ -31,11 +31,11 @@ function ReviewList(props) {
         </button>
       </div>
       <ul>
-        {/* 고른 리뷰를 박스 하나씩 보여요. 내용이 서로 달라서 key 로 content 를 써요 */}
+        {/* 리뷰마다 별점과 내용을 나란히 보여요. */}
         {shown.map((review) => (
           <li key={review.content}>
             {/* 별점 개수만큼 ★ 를 반복해서 보여줘요 ('★'.repeat(3) → "★★★") */}
-            <span className="stars">{'★'.repeat(review.rating)}</span>
+            <span className="stars" role="img" aria-label={`5점 만점에 ${review.rating}점`}>{'★'.repeat(review.rating)}</span>
             <span className="r-text">{review.content}</span>
           </li>
         ))}
