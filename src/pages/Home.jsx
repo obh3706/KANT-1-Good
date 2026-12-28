@@ -52,7 +52,7 @@ export default function Home({ onListClick, onSearch }) {
                     {/* 검색어 입력 */}
                     <input
                         type="text"
-                        placeholder=""
+                        placeholder="'패딩'을 검색해 보세요"
                         value={검색어}
                         onChange={(e) => 검색어변경(e.target.value)}
                     />
@@ -87,7 +87,7 @@ export default function Home({ onListClick, onSearch }) {
             <div className="whale-description">
 
                 <p>
-                    수염고래는 먹이와 바닷물을 함께 머금어요.<br />
+                    대왕고래는 먹이와 바닷물을 함께 머금어요.<br />
                     촘촘한 수염판 사이로 물을 밀어내면<br />
                     작은 물고기와 크릴이 입안에 남아요.
                 </p>
