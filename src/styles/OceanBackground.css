@@ -1,0 +1,188 @@
+/* 수면(0)부터 상품 목록(1)까지 한 장면 안에서 이동합니다. */
+@property --ocean-depth {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* 목록을 정면으로 볼 때는 0, 옆에서 옷을 바라볼 때는 1입니다. */
+@property --ocean-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --ocean-pan {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.ocean {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #001030;
+}
+
+.ocean-scene,
+.ocean-light,
+.ocean-light canvas,
+.ocean-fish,
+.ocean-particles {
+  position: absolute;
+  inset: 0;
+}
+
+.ocean-scene {
+  /* 초반에는 고래가 천천히 멀어지고, 후반에는 목록이 빛줄기를 따라잡습니다. */
+  --camera: calc(.39 * var(--ocean-depth) + .56 * pow(var(--ocean-depth), 2.8));
+  --flow: calc(4 * var(--ocean-depth) * (1 - var(--ocean-depth)));
+  --ocean-pan: var(--ocean-turn);
+  --slide: 0;
+  /* 바다만 좌우로 뒤집어 햇살과 물고기, 입자의 이동 속도와 거리 비율을 유지합니다. */
+  transform: translateY(calc((1 - var(--camera)) * 100%)) scaleX(-1);
+}
+
+.ocean-scene.deep { --ocean-depth: 1; }
+
+/* 옷 사진과 끈이 준비되고 택이 움직이는 프레임에 시선을 돌립니다. */
+#root:not(:has(.detail-page[data-loading])) .ocean-scene[data-side] {
+  --ocean-turn: 1;
+}
+
+@supports not (opacity: pow(.5, 2.8)) {
+  .ocean-scene { --camera: calc(.95 * var(--ocean-depth)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ocean-scene {
+    /* 복귀 도중에는 현재 옆면에서 목록까지 한 번에 이동합니다. */
+    --slide: calc(var(--ocean-pan) * var(--ocean-offset, 0));
+    --turn: --ocean-turn var(--return-duration, .82s) var(--dive-ease);
+    transition: var(--turn);
+  }
+  .ocean-scene[data-side] {
+    /* 라벨이 펴지는 1.1초는 유지하고, 끝으로 갈수록 남은 이동 폭을 줄입니다. */
+    --turn: --ocean-turn 1.1s var(--dive-ease);
+    --t: var(--ocean-turn);
+    --ocean-pan: calc(var(--t) + var(--t) * var(--t) * (1 - var(--t)));
+  }
+
+  :root:active-view-transition .ocean-scene {
+    transition: --ocean-depth var(--dive-duration) var(--dive-ease), var(--turn);
+  }
+}
+
+.ocean-light {
+  --detail-brightness: .55;
+  top: -100%;
+  isolation: isolate;
+  background: url('../assets/images/ocean-depth.webp') center / 100% 100% no-repeat;
+}
+
+.ocean-light::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 50%;
+  /* 수면의 고래는 홈 화면의 마우스 영역과 같은 위치에 둡니다. */
+  transform: scaleX(-1);
+  background: url('../assets/images/ocean.png') center / cover no-repeat;
+  mask-image: linear-gradient(#000 47%, #000000f0 60%, #000000a3 76%, transparent 99%);
+}
+
+/* 두 화면 높이의 바다 중 목록에서 보이는 구간에만 옆광을 더합니다. */
+.ocean-light::after {
+  content: '';
+  position: absolute;
+  inset: 47.5% 0 2.5%;
+  z-index: -1;
+  opacity: calc(var(--ocean-pan) * var(--detail-brightness));
+  background:
+    radial-gradient(ellipse 76% 83% at calc(-4% - 24% * var(--slide)) -8%, #12628b, #0a365f77 41%, transparent 86%),
+    linear-gradient(110deg, #02163193 8%, #02132c6b 45%, #020f27b0);
+}
+
+.ocean-light canvas {
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  --reveal: clamp(0, (var(--ocean-depth) - .1) / .64, 1);
+  --sunlight: calc(.38 + .62 * var(--reveal) * var(--reveal) * (3 - 2 * var(--reveal)));
+  opacity: calc(var(--sunlight) * (1 - (1 - var(--detail-brightness)) * var(--ocean-pan)));
+}
+
+.ocean-fish {
+  transform: translate(calc(-4% * var(--flow)), calc(-9% * var(--flow)));
+}
+
+.ocean-fish canvas {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 2;
+}
+
+.school-near {
+  --list-y: calc(16% + 7.25vw);
+  width: calc(29% + 23% * var(--ocean-pan));
+  left: calc(90.5% - 79% * var(--ocean-pan) - 62% * var(--slide));
+  top: calc(var(--list-y) * (1 - var(--ocean-pan)) + 20% * var(--ocean-pan));
+  opacity: calc(.63 + .13 * var(--ocean-pan));
+  transform: translate(-50%, -50%) scaleX(-1) rotate(calc(-23deg + 43deg * var(--ocean-pan)));
+}
+
+.school-far {
+  width: 24%;
+  left: calc(-8% - 48% * var(--ocean-pan) - 32% * var(--slide));
+  bottom: 4%;
+  opacity: .3;
+  transform: rotate(-24deg);
+}
+
+.school-side {
+  width: 32%;
+  left: calc(108% - 54% * var(--ocean-pan) - 42% * var(--slide));
+  top: 67%;
+  opacity: calc(.47 * var(--ocean-pan));
+  transform: translate(-50%, -50%) rotate(24deg);
+}
+
+.ocean-particles {
+  top: -55%;
+  right: -100%;
+  opacity: .9;
+  background: url('../assets/images/ocean-particles.webp') left center / 50% 100% repeat-x;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, #000 35%);
+  transform: translate(calc(-29.5% * var(--ocean-pan) - 36.5% * var(--slide)), calc(-3.7% * var(--flow)));
+}
+
+.ocean::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 86%;
+  background: linear-gradient(#01183659, transparent);
+}
+
+@media (max-width: 510px) {
+  .ocean-light::before { background-position: 64% 35%; }
+  .school-near {
+    --list-y: calc(9.4% + 13.75vw);
+    width: calc(55% + 16% * var(--ocean-pan));
+    left: calc(82.5% - 74% * var(--ocean-pan) - 62% * var(--slide));
+    top: calc(var(--list-y) * (1 - var(--ocean-pan)) + 13% * var(--ocean-pan));
+  }
+  .school-far {
+    width: 55%;
+    left: calc(-12% - 48% * var(--ocean-pan) - 32% * var(--slide));
+    bottom: 24%;
+  }
+  .school-side {
+    width: 62%;
+    left: calc(108% - 20% * var(--ocean-pan) - 42% * var(--slide));
+    top: 26%;
+  }
+}
