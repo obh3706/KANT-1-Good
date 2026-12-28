@@ -54,7 +54,8 @@ function App() {
 
   return (
     <>
-      <OceanBackground isMain={isMain} isDetail={Boolean(listMenu?.onBack)} />
+      <OceanBackground isMain={isMain} isDetail={Boolean(listMenu?.onBack && !listMenu.returnDuration)}
+        offset={listMenu?.oceanOffset} returnDuration={listMenu?.returnDuration} />
       <Header
         isMain={isMain}
         listMenu={listMenu}

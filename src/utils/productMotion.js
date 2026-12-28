@@ -24,7 +24,7 @@ export function readProductPosition(button) {
 }
 
 // 원래 그래프와 리뷰의 크기를 바꾸지 않고, 두 면의 접힌 선이 만나도록 합니다.
-function animatePaper(label, opening, delay = 0) {
+function animatePaper(label, opening, { duration = opening ? 590 : 340, delay = 0 } = {}) {
   const paper = label.querySelector('.more')
   const chart = paper.querySelector('.chart-panel')
   const reviews = paper.querySelector('.review-panel')
@@ -38,7 +38,7 @@ function animatePaper(label, opening, delay = 0) {
   measure()
   paper.dataset.moving = ''
   const motion = paper.animate([{ '--paper-open': 0 }, { '--paper-open': 1 }], {
-    duration: opening ? 590 : 340,
+    duration,
     delay,
     easing: 'ease-in-out',
     direction: opening ? 'normal' : 'reverse',
@@ -129,13 +129,17 @@ function followCollar(label, photo) {
   }
 }
 
-// 첫 장이 열리는 동안 옷과 라벨을 각자의 최종 위치로 옮깁니다.
-export function unfoldProduct(page, origin, finish) {
+const sequenceDuration = 1100
+
+// 복귀할 때는 마지막으로 본 옷의 카드까지 같은 동작을 거꾸로 재생합니다.
+export function unfoldProduct(page, origin, finish, { returning = false, duration: total = sequenceDuration } = {}) {
   const find = selector => page.querySelector(selector)
   const photo = find('.viewer img')
   const label = find('.care-label')
   const heading = find('.label-heading')
   const back = find('.label-back')
+  const scroll = returning ? page.scrollTop : 0
+  if (scroll) page.scrollTop = 0
   const cap = heading.getBoundingClientRect()
   const target = photo.getBoundingClientRect()
   const { tag, photo: start } = origin
@@ -143,8 +147,20 @@ export function unfoldProduct(page, origin, finish) {
   const height = tag.height / cap.height
   const duration = 900
   const animations = []
+  const scale = total / sequenceDuration
+  function timing(ms, delay = 0) {
+    return {
+      duration: ms * scale,
+      delay: (returning ? sequenceDuration - delay - ms : delay) * scale,
+    }
+  }
   function play(element, frames, ms = duration, delay = 0) {
-    animations.push(element.animate(frames, { duration: ms, delay, fill: 'both', easing: 'ease-in-out' }))
+    animations.push(element.animate(frames, {
+      ...timing(ms, delay),
+      direction: returning ? 'reverse' : 'normal',
+      fill: 'both',
+      easing: 'ease-in-out',
+    }))
   }
 
   label.style.transformOrigin = '50% ' + cap.height / 2 + 'px'
@@ -157,6 +173,11 @@ export function unfoldProduct(page, origin, finish) {
   const cord = find('.label-back .tag-cord')
   Object.assign(cord.style, origin.cord)
   const stopFollowing = followCollar(label, photo)
+
+  // 스크롤을 되돌린 거리만큼 본문을 같은 프레임에 올려 두고 라벨을 접으며 제자리로 내립니다.
+  if (scroll) {
+    play(find('.detail'), [{ transform: 'none' }, { transform: `translateY(${-scroll}px)` }], 560, 540)
+  }
 
   const px = start.x - target.left - target.width / 2
   const py = start.y - target.top - target.height / 2
@@ -187,11 +208,24 @@ export function unfoldProduct(page, origin, finish) {
     play(el, [{ opacity: 0 }, { opacity: 1 }], 80, handoff)
   }
   for (const el of page.querySelectorAll('.arrow, .count')) {
-    play(el, [{ opacity: 0 }, { opacity: 1 }], 215, duration * .7)
+    play(el, [{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], 215, duration * .7)
   }
 
   // 첫 장이 내려오는 동안 가격 그래프와 리뷰까지 연달아 펼칩니다.
-  animations.push(animatePaper(label, true, 510))
+  if (find('.more')) {
+    animations.push(animatePaper(label, !returning, timing(590, 510)))
+  } else {
+    play(find('.fold-bar'), [{ opacity: 0 }, { opacity: 1 }], 180, 920)
+  }
+
+  // 옷깃 위치를 맞춘 상세 사진과 목록 사진의 여백 차이는 마지막에 겹쳐 넘깁니다.
+  if (returning) {
+    const card = page.previousElementSibling?.querySelector('.product[data-leaving] .product-open')
+    if (card) {
+      play(card, [{ visibility: 'visible', opacity: 1 }, { visibility: 'visible', opacity: 0 }], 120)
+      for (const el of [photo, label]) play(el, [{ opacity: 0 }, { opacity: 1 }], 120)
+    }
+  }
 
   // 나가기, 옷 변경, 개발 모드의 재마운트 때 이전 애니메이션을 정리해요.
   let cancelled = false
@@ -203,5 +237,6 @@ export function unfoldProduct(page, origin, finish) {
     stopFollowing()
     animations.forEach(animation => animation.cancel())
     label.style.transformOrigin = ''
+    if (scroll && page.isConnected) page.scrollTop = scroll
   }
 }

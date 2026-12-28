@@ -1,5 +1,5 @@
 /* 목록의 나머지 옷은 그 자리에서 흐려지고 선택한 옷만 상세 화면으로 넘어갑니다. */
-.results[inert] {
+.results[inert]:not([data-returning]) {
   position: fixed;
   margin: 0;
   z-index: 0;
@@ -12,6 +12,32 @@
 
 @keyframes hide-grid {
   to { opacity: 0; }
+}
+
+/* 목록을 원래 자리에서 측정하고, 옷과 택이 가까워질 때 나머지 카드를 드러냅니다. */
+.results[data-returning] {
+  animation: show-grid ease-in-out both;
+}
+
+@keyframes show-grid {
+  0%, 68% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.search-page > .detail-page[data-returning] {
+  position: fixed;
+  overflow: hidden;
+  z-index: 1;
+}
+
+#root:has(.detail-page[data-returning]) .header-back {
+  opacity: 0;
+  transition: opacity .24s ease-in;
+  pointer-events: none;
+}
+
+#root:has(.detail-page[data-returning]) > .footer {
+  transition: background-color .65s ease-out, color .65s ease-out;
 }
 
 .detail-page[inert] .label-hinge {

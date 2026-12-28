@@ -57,13 +57,13 @@
 }
 
 /* 상세 화면의 맨 아래 줄도 바다 배경에 맞춰 어둡게 해요 */
-#root:has(.detail-page)>footer.footer {
+#root:has(.detail-page:not([data-returning]))>footer.footer {
    background: #0a1b33;
    color: #c6d4e4;
    line-height: normal;
 }
 
-#root:has(.detail-page)>footer.footer .price-guide {
+#root:has(.detail-page:not([data-returning]))>footer.footer .price-guide {
    color: #c6d4e4;
 }
 

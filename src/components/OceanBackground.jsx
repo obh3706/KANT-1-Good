@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
-import { createOceanMotion } from '../utils/oceanMotion.js'
+import { createOceanMotion, moveOceanView } from '../utils/oceanMotion.js'
 import '../styles/OceanBackground.css'
 
-export default function OceanBackground({ isMain, isDetail }) {
+export default function OceanBackground({ isMain, isDetail, offset = 0, returnDuration }) {
   const scene = useRef(null)
   const light = useRef(null)
   const near = useRef(null)
@@ -10,6 +10,13 @@ export default function OceanBackground({ isMain, isDetail }) {
   const side = useRef(null)
   const draw = useRef(null)
   const elapsed = useRef(0)
+  const camera = useRef({ offset: 0, speed: 0 })
+  const target = isDetail ? offset : null
+
+  useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    return moveOceanView(scene.current, camera.current, target)
+  }, [target])
 
   useLayoutEffect(() => {
     draw.current ??= createOceanMotion(light.current, near.current, far.current, side.current)
@@ -24,7 +31,13 @@ export default function OceanBackground({ isMain, isDetail }) {
     function paint() {
       // CSS에서 움직이는 물고기와 같은 진행률로 햇살이 비치는 각도를 돌립니다.
       const pan = Number(style.getPropertyValue('--ocean-pan'))
-      draw.current(elapsed.current, showFish, pan, portrait)
+      // 옷을 제외해서 곧바로 목록으로 나갈 때도 시선이 정면에 닿은 뒤 초기화합니다.
+      if (!isDetail && pan === 0 && camera.current.offset) {
+        camera.current.offset = camera.current.speed = 0
+        scene.current.style.removeProperty('--ocean-offset')
+      }
+      const slide = reducedMotion.matches ? 0 : pan * camera.current.offset
+      draw.current(elapsed.current, showFish, pan, portrait, slide)
     }
 
     function tick(now) {
@@ -67,7 +80,9 @@ export default function OceanBackground({ isMain, isDetail }) {
 
   return (
     <div className="ocean" aria-hidden="true">
-      <div ref={scene} className={isMain ? 'ocean-scene' : 'ocean-scene deep'} data-side={isDetail || undefined}>
+      <div ref={scene} className={isMain ? 'ocean-scene' : 'ocean-scene deep'}
+        data-side={isDetail || undefined}
+        style={returnDuration ? { '--return-duration': returnDuration + 'ms' } : undefined}>
         <div className="ocean-light">
           <canvas ref={light} />
         </div>

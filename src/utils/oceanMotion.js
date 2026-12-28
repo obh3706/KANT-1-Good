@@ -3,6 +3,36 @@ const clamp = x => Math.max(0, Math.min(1, x))
 const smooth = x => x * x * (3 - 2 * x)
 const mix = (a, b, t) => a + (b - a) * t
 
+// 처음 연 옷을 기준으로 이동 폭을 1.5배로 늘리되, 멀어질수록 보폭을 줄입니다.
+const steps = [0, 0.112, 0.186, 0.243, 0.284, 0.316]
+export function oceanOffset(distance) {
+  return Math.sign(distance) * 1.5 * steps[Math.min(Math.abs(distance), steps.length - 1)]
+}
+
+// 연속으로 넘기면 현재 속도에서 이어가고, 복귀할 때는 돌던 방향으로 잠깐 감속합니다.
+export function moveOceanView(scene, camera, target) {
+  const { offset, speed } = camera
+  const returning = target === null
+  const delta = returning ? 0 : target - offset
+  const duration = returning ? 190 : 610 + Math.min(110, Math.max(0, Math.abs(delta) - 0.112) * 920)
+  // 방향을 바꾸면 이전 속도를 끊고, 같은 방향일 때만 남은 거리 안에서 이어갑니다.
+  const direction = Math.sign(delta)
+  const velocity = returning ? speed : direction * Math.min(
+    Math.max(0, direction * speed), 2.4 * Math.abs(delta) / duration,
+  )
+  const start = performance.now()
+  let frame
+  function update(now) {
+    const t = clamp((now - start) / duration)
+    camera.offset = offset + delta * smooth(t) + velocity * duration * t * (1 - t) ** 2
+    camera.speed = delta * 6 * t * (1 - t) / duration + velocity * (1 - t) * (1 - 3 * t)
+    scene.style.setProperty('--ocean-offset', camera.offset)
+    if (t < 1) frame = requestAnimationFrame(update)
+  }
+  if (delta || velocity) frame = requestAnimationFrame(update)
+  return () => cancelAnimationFrame(frame)
+}
+
 function createSunlight(canvas, random) {
   canvas.width = 880
   canvas.height = 478
@@ -63,7 +93,7 @@ function createSunlight(canvas, random) {
     }
   }
 
-  return (t, pan = 0, portrait = 0) => {
+  return (t, pan = 0, portrait = 0, slide = 0) => {
     for (let i = 0; i < samples; i++) {
       const a = i / scale - 1.15
       const ripple = 0.016 * sin(t * 0.64 + 4 * a) + 0.009 * sin(t * 0.91 - 12 * a) + 0.003 * sin(t * 1.26 + 36 * a)
@@ -76,7 +106,7 @@ function createSunlight(canvas, random) {
       const y = (row + 0.5) / height * 2
       const depth = 0.13 + 0.86 * y
       const bend = 1.086 / depth - 0.62 - portrait * (1 - 0.95 / depth)
-      const offset = pan * scale * bend
+      const offset = scale * (pan * bend + slide * 0.345 / depth)
       const shift = Math.floor(offset)
       const blend = offset - shift
       const power = (72 + 117 * pan) * Math.exp((-2.92 + 0.78 * pan) * (y - 0.92))
@@ -180,8 +210,8 @@ export function createOceanMotion(lightCanvas, nearCanvas, farCanvas, sideCanvas
   const near = createShoal(nearCanvas, random, false)
   const far = createShoal(farCanvas, random, true)
   const side = createShoal(sideCanvas, random, true)
-  return (time, showFish, pan, portrait) => {
-    sunlight(time, pan, portrait)
+  return (time, showFish, pan, portrait, slide) => {
+    sunlight(time, pan, portrait, slide)
     if (showFish) {
       near(time)
       if (pan < 1) far(time)

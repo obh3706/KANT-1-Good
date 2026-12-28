@@ -4,12 +4,17 @@ import { ProductGrid } from '../components/ProductGrid.jsx'
 import { items } from '../data/items.js'
 
 import DetailPage from './DetailPage.jsx'
-import { readProductPosition } from '../utils/productMotion.js'
+import { readProductPosition, unfoldProduct } from '../utils/productMotion.js'
+import { oceanOffset } from '../utils/oceanMotion.js'
 import '../styles/ProductTransition.css'
 
 export default function ListPage({ initialQuery = '', onDetailChange, onListMenuChange }) {
   const [remaining, setRemaining] = useState(items)
-  const [detailId, setDetailId] = useState(null)
+  const [detail, setDetail] = useState(null)
+  const detailId = detail?.id
+  const returning = detail?.returning
+  const offset = oceanOffset(detail?.steps ?? 0)
+  const page = useRef(null)
   const [origin, setOrigin] = useState(null)
   const returnScroll = useRef(0)
   const [selectedId, setSelectedId] = useState(null)
@@ -23,6 +28,7 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
 
   function removeItem(id) {
     setRemaining(prev => prev.filter(item => item.id !== id))
+    if (id === detailId) setDetail(null)
   }
   function toggleLock(id) {
     setLocked(prev =>
@@ -42,18 +48,52 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
   function openDetail(id, button) {
     returnScroll.current = window.scrollY
     setOrigin(readProductPosition(button))
-    setDetailId(id)
+    setDetail({ id, steps: 0 })
   }
 
   function backToList() {
-    setOrigin(null)
-    setDetailId(null)
+    const view = page.current
+    if (!view || view.hasAttribute('data-returning')) return
+    if (!view.animate || view.inert || view.querySelector('[aria-busy="true"]') ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOrigin(null)
+      setDetail(null)
+      return
+    }
+    // 상세 화면을 지금 위치에 고정한 채, 뒤에서 실제 목록을 다시 배치합니다.
+    const { top, left, height } = view.getBoundingClientRect()
+    const box = { top, left, height, width: view.clientWidth }
+    setDetail(current => current && {
+      ...current,
+      returning: { box, duration: Math.round(1020 + 340 * Math.abs(oceanOffset(current.steps))) },
+    })
   }
 
-  // 상세 화면에서 돌아오면 옷을 골랐던 위치를 복원합니다.
+  // 마지막에 본 옷이 화면 밖이면 그 카드가 보이는 만큼만 목록을 옮깁니다.
   useLayoutEffect(() => {
-    if (!detailId) window.scrollTo(0, returnScroll.current)
-  }, [detailId])
+    if (detailId && !returning) return
+    window.scrollTo(0, returnScroll.current)
+    if (!returning) return
+
+    const view = page.current
+    const button = view.previousElementSibling.querySelector('.product[data-leaving] .product-open')
+    const bounds = button.getBoundingClientRect()
+    const top = returning.box.top + 8
+    const bottom = returning.box.top + returning.box.height - 12
+    if (bounds.top < top) window.scrollBy(0, bounds.top - top)
+    else if (bounds.bottom > bottom) window.scrollBy(0, bounds.bottom - bottom)
+    returnScroll.current = window.scrollY
+
+    const finish = () => setDetail(null)
+    const stop = unfoldProduct(view, readProductPosition(button), finish, {
+      returning: true, duration: returning.duration,
+    })
+    window.addEventListener('resize', finish)
+    return () => {
+      window.removeEventListener('resize', finish)
+      stop()
+    }
+  }, [detailId, returning])
 
   // ProductGrid가 사용하는 값들을 하나로 묶습니다.
   const closet = {
@@ -85,17 +125,20 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
       remainingCount: remaining.length,
       open: openDrawer,
       onBack: isDetail ? backToList : undefined,
+      oceanOffset: offset,
+      returnDuration: returning?.duration,
     })
     return () => onListMenuChange?.(null)
-  }, [excluded.length, remaining.length, isDetail, onListMenuChange])
+  }, [excluded.length, remaining.length, isDetail, offset, returning, onListMenuChange])
 
   return (
     <>
       <ProductGrid closet={closet} search={setQuery} openDrawer={openDrawer} onOpen={openDetail}
-        leaving={origin} activeId={detailId} />
+        leaving={origin} returning={returning} activeId={detailId} />
       {detailItem && (
         <DetailPage key={detailId} item={detailItem} list={closet.visible} closet={closet}
-          origin={origin} setOrigin={setOrigin} onBack={backToList} onOpen={setDetailId} />
+          page={page} origin={origin} setOrigin={setOrigin} returning={returning} onBack={backToList}
+          onOpen={(id, direction) => setDetail({ id, steps: detail.steps + direction })} />
       )}
       {/* 목록과 상세 화면에서 같은 복원 팝업을 사용합니다. */}
       {restoreOpen && (

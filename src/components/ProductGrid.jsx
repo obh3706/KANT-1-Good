@@ -9,7 +9,7 @@ import '../styles/ProductGrid.css';
 //   closet: 옷 목록과 관련 상태를 묶은 객체
 //   search: 검색을 실행하는 함수
 //   openDrawer: 복원용 서랍 창을 여는 함수
-export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, activeId }) {
+export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, returning, activeId }) {
   // closet 객체에서 필요한 값만 꺼내 씁니다. (구조 분해 할당)
   //   visible: 화면에 보여줄 옷 배열
   //   query: 사용자가 입력한 검색어
@@ -51,9 +51,12 @@ export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, activ
 
   // 여기까지 왔다면 보여줄 옷이 있다는 뜻입니다.
   // 상세 전환이 끝나면 목록을 숨기되 복귀할 때 쓸 옷 사진은 유지합니다.
-  const hidden = Boolean(activeId && !leaving)
+  const moving = Boolean(leaving || returning)
+  const hidden = Boolean(activeId && !moving)
   return (
-    <main hidden={hidden} className={hidden ? undefined : 'results'} inert={Boolean(leaving)} style={leaving?.grid}>
+    <main hidden={hidden} className={hidden ? undefined : 'results'} inert={moving}
+      data-returning={returning ? '' : undefined}
+      style={returning ? { animationDuration: returning.duration + 'ms' } : leaving?.grid}>
       {/* 제목과 버튼이 있는 상단 도구 막대 */}
       <div className="toolbar">
         <h1>{query ? `‘${query}’ 검색 결과` : '어떤 옷을 남길까요?'}</h1>
@@ -69,7 +72,7 @@ export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, activ
           <ProductCard
             key={item.id}
             item={item}
-            leaving={Boolean(leaving) && activeId === item.id}
+            leaving={moving && activeId === item.id}
             locked={closet.locked.includes(item.id)}
             onToggle={() => closet.toggleLock(item.id)}
             onRemove={() => closet.remove(item.id)}

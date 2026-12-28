@@ -24,14 +24,11 @@
   }
   .closet-bar { display: flex; gap: 16px; max-width: 960px; margin: 24px auto 0; padding: 0 16px; }
 
-  .search-page:not(:has(.detail-page)) { padding-top: 110px; }
-  #root:has(.detail-page) > .header { position: relative; flex: none; }
-  #root:has(.detail-page) > .footer { background: #fff; color: #52636b; }
-  #root:has(.detail-page) > .footer .price-guide { color: #52636b; }
-  #root:has(.detail-page) { min-height: 100vh; display: flex; flex-direction: column; }
-  #root:has(.detail-page) > .footer { margin-top: auto; }
-  #root:has(> .search-page > .detail-page) { height: 100dvh; min-height: 0; }
-  .search-page:has(> .detail-page) { flex: 1; min-height: 0; }
+  #root:has(.list-page) { min-height: 100svh; display: flex; flex-direction: column; }
+  #root:has(.list-page) > .footer { margin-top: auto; }
+  #root:has(.detail-page:not([data-returning])) > .header { position: relative; flex: none; }
+  #root:has(> .search-page > .detail-page:not([data-returning])) { height: 100dvh; min-height: 0; }
+  .search-page:has(> .detail-page:not([data-returning])) { flex: 1; min-height: 0; }
   .search-page > .detail-page { height: 100%; min-height: 0; overflow-y: auto; }
   .search-page > .detail-page .detail { padding: 8px 0; }
   /* 펼친 라벨의 위로 올라가는 끈까지 스크롤 영역 안에 놓습니다. */
@@ -41,21 +38,21 @@
     }
   }
 /* 고정 헤더가 차지하는 공간을 비워 둡니다. */
-.search-page.list-page:not(:has(.detail-page)) { padding-top: 84px; }
+.search-page.list-page:not(:has(.detail-page:not([data-returning]))) { padding-top: 84px; }
 #root:has(.list-page) > .header { font-weight: 400; line-height: normal; letter-spacing: normal; }  /* 수정됨: 헤더 모양을 첫 화면과 똑같이 */
 @media (max-width: 1000px), (max-height: 600px) {
-  #root:has(.list-page):not(:has(.detail-page)) > .header {
+  #root:has(.list-page):not(:has(.detail-page:not([data-returning]))) > .header {
     position: sticky;
     background: #011937a6;
     backdrop-filter: blur(14px);
   }
-  .search-page.list-page:not(:has(.detail-page)) { padding-top: 0; }
+  .search-page.list-page:not(:has(.detail-page:not([data-returning]))) { padding-top: 0; }
 }
 .list-page .closet-bar { margin-top: 0; }  /* 수정됨: 위 여백 제거 */
 
 @media (min-width: 821px) {
   #root:has(.list-page) > .footer { padding-top: 8px; }  /* 수정됨: 위 여백만 줄이기 (아래 여백은 홈과 같게) */
-  .list-page:has(> .results):not(:has(.detail-page)) {
+  .list-page:has(> .results):not(:has(.detail-page:not([data-returning]))) {
     flex: 1;
     display: flex;
     align-items: center;
@@ -63,7 +60,7 @@
 }
 
 @media (max-width: 800px) {
-  #root:has(.detail-page) > .footer { padding-block: 6px; }
+  #root:has(.detail-page:not([data-returning])) > .footer { padding-block: 6px; }
 }
 
 /* 화면 전체를 캡처하지 않고 본문만 이동시켜 뒤쪽 바다의 움직임을 유지합니다. */
@@ -96,7 +93,3 @@
   0%, 30% { opacity: 0; }
   46% { opacity: 1; }
 }
-
-/* 상품 화면의 Footer는 옷이 없어도 항상 맨 아래에 (수정됨) */
-#root:has(.list-page):not(:has(.detail-page)) { min-height: 100svh; display: flex; flex-direction: column; }  /* 수정됨 */
-#root:has(.list-page):not(:has(.detail-page)) > .footer { margin-top: auto; }  /* 수정됨: 맨 아래로 */
