@@ -12,6 +12,7 @@ export default function CareLabel({ item, closet, entering, onBack }) {
   const label = useRef(null)
   const [hover, setHover] = useState(-1)
   const locked = closet.isProtected(item.id)
+  const toggleProtection = () => closet.toggleProtect(item.id)
 
   function remove() {
     closet.remove(item.id)
@@ -25,7 +26,7 @@ export default function CareLabel({ item, closet, entering, onBack }) {
           <span className="hole" aria-hidden="true" />
           <div className="label-top">
             <span className="crumb">YERI <i>/</i> CARE LABEL</span>
-            <ProtectButton item={item} locked={locked} onToggle={() => closet.toggleProtect(item.id)} />
+            <ProtectButton item={item} locked={locked} onToggle={toggleProtection} />
           </div>
           <h1>{item.name}</h1>
         </div>
@@ -60,10 +61,10 @@ export default function CareLabel({ item, closet, entering, onBack }) {
               <div className="review-panel">
                 <ReviewList reviews={item.reviews} />
                 <DetailActions
-                  selected={closet.selectedId === item.id}
+                  selected={locked}
                   isProtected={locked}
                   onHold={() => { closet.hold(item.id); onBack() }}
-                  onSelect={() => closet.select(item.id)}
+                  onSelect={toggleProtection}
                   onRemove={remove}
                 />
               </div>
