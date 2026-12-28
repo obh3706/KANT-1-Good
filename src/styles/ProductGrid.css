@@ -110,14 +110,7 @@ body:has(.results, .empty) {
   letter-spacing: -0.038em;
   overflow-wrap: anywhere;
 }
-.toolbar .all-items {
-  font-size: 14px;
-  font-weight: 500;
-  color: #d8efff;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  flex-shrink: 0;
-}
+/* 수정됨: "전체 보기" 버튼을 지워서 안 쓰는 .all-items 스타일 삭제 */
 
 /* 카드 배치 */
 .board {
@@ -195,7 +188,5 @@ body:has(.results, .empty) {
   .toolbar h1 {
     font-size: 16px;
   }
-  .toolbar .all-items {
-    font-size: 13px;
-  }
+  /* 수정됨: "전체 보기" 버튼을 지워서 안 쓰는 .all-items 스타일 삭제 */
 }
