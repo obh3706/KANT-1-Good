@@ -11,7 +11,8 @@ export default function OceanBackground({ isMain, isDetail, offset = 0, returnDu
   const draw = useRef(null)
   const elapsed = useRef(0)
   const camera = useRef({ offset: 0, speed: 0 })
-  const target = isDetail ? offset : null
+  // 반전된 바다에서도 상세 화면의 이전·다음 옷 이동 방향은 그대로 유지합니다.
+  const target = isDetail ? -offset : null
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -28,9 +29,18 @@ export default function OceanBackground({ isMain, isDetail, offset = 0, returnDu
     let showFish = true
     let portrait
 
-    function paint() {
+    let settledAt
+    function paint(now, delta = 0) {
       // CSS에서 움직이는 물고기와 같은 진행률로 햇살이 비치는 각도를 돌립니다.
       const pan = Number(style.getPropertyValue('--ocean-pan'))
+      // 라벨이 다 펴질 때 물결과 헤엄도 잦아들고, 그 자리에서 서서히 이어집니다.
+      let speed = 1
+      if (isDetail) {
+        if (pan === 1) settledAt ??= now
+        const t = settledAt == null ? (1 - pan) / 0.06 : (now - settledAt) / 520
+        if (t < 1) speed = t * t * (3 - 2 * t)
+      }
+      elapsed.current += delta * speed
       // 옷을 제외해서 곧바로 목록으로 나갈 때도 시선이 정면에 닿은 뒤 초기화합니다.
       if (!isDetail && pan === 0 && camera.current.offset) {
         camera.current.offset = camera.current.speed = 0
@@ -43,9 +53,8 @@ export default function OceanBackground({ isMain, isDetail, offset = 0, returnDu
     function tick(now) {
       // 빛과 물고기만 초당 약 30회 그리고 화면 이동은 CSS에 맡깁니다.
       if (now - last >= 31) {
-        elapsed.current += Math.min((now - last) / 1000, 0.1)
+        paint(now, Math.min((now - last) / 1000, 0.1))
         last = now
-        paint()
       }
       frame = requestAnimationFrame(tick)
     }
@@ -54,8 +63,8 @@ export default function OceanBackground({ isMain, isDetail, offset = 0, returnDu
       cancelAnimationFrame(frame)
       if (document.hidden) return
       portrait = Math.max(0, Math.min(1, (window.innerHeight / window.innerWidth - 0.87) * 0.69))
-      paint()
       last = performance.now()
+      paint(last)
       if (!reducedMotion.matches) frame = requestAnimationFrame(tick)
     }
 
