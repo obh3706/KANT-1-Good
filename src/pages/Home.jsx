@@ -23,10 +23,7 @@ export default function Home({ onListClick, onSearch }) {
         // 기본 새로고침 방지
         e.preventDefault();
 
-        // 검색어가 비어 있지 않으면 검색 페이지로 이동
-        if (검색어.trim() !== "") {
-            onSearch(검색어);
-        }
+        onSearch(검색어.trim());
     }
 
     return (
