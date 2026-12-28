@@ -347,7 +347,7 @@
     .whale-description {
         justify-content: flex-end;
         padding: 0 5% 8%;
-        font-size: 12px;
+        font-size: 1.2 rem;
 
         background: radial-gradient(
             ellipse 80% 25% at 50% 85%,
