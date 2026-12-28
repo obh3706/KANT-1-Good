@@ -40,7 +40,12 @@
     line-height: 1.14;
     letter-spacing: -0.054em;
 }
-
+/* Gradually cap the heading on tall desktop viewports. */
+@media (min-width: 1024px) and (max-aspect-ratio: 3/2) {
+    .main-content h1 {
+        font-size: clamp(3.25rem, min(6.55vw, 10.8svh, max(5vw, calc(20vw - 20svh))), 7.2rem);
+    }
+}
 
 /* 제목 아래 설명 문구 */
 

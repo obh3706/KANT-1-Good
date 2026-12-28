@@ -84,7 +84,7 @@ export default function Home({ onListClick, onSearch }) {
             <div className="whale-description">
 
                 <p>
-                    대왕고래는 먹이와 바닷물을 함께 머금어요.<br />
+                    수염고래는 먹이와 바닷물을 함께 머금어요.<br />
                     촘촘한 수염판 사이로 물을 밀어내면<br />
                     작은 물고기와 크릴이 입안에 남아요.
                 </p>

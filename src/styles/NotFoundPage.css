@@ -1,0 +1,282 @@
+.depth {
+  isolation: isolate;
+  --size: min(79vw, 76svh, 47vw + 144px, 760px);
+  --dive: 5.2s;
+  --rise: translate(-2%, 26%) rotate(-3deg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: 24px;
+  text-align: center;
+  overflow: hidden;
+  color: white;
+  word-break: keep-all;
+  letter-spacing: -.022em;
+  line-height: 1.5;
+  background-color: #041429;
+  background-image:
+    linear-gradient(180deg, #001c3419, #001a3b14 46%, #02132b80 84%, #041429db),
+    url('../assets/images/404/blue-sea.png');
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.depth-type {
+  display: flex;
+  position: relative;
+  width: var(--size);
+  height: calc(var(--size) / 2.36);
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--size) * .538);
+  font-weight: 850;
+  line-height: 1;
+  text-shadow: 0 8px 30px #03163022;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.depth-digits { letter-spacing: -.038em; padding-right: .038em; }
+
+/* 숫자마다 금이 간 부분만 투명하게 비워 뒤쪽의 바다가 보이게 한다. */
+.cracked-digits {
+  display: none;
+  position: absolute;
+  letter-spacing: normal;
+  filter: drop-shadow(0 8px 14px #00132366);
+}
+.cracked-digit {
+  --start: calc(4.1s + var(--index) * .8s);
+  --tilt: -6deg;
+  text-shadow: none;
+  background: linear-gradient(165deg, white 35%, #e9f9ff 68%, #bbdbe8);
+  background-clip: text;
+  color: transparent;
+  mask: var(--cracks) center / 100% 100% no-repeat;
+}
+.cracked-digit + .cracked-digit { margin-left: -.038em; }
+.cracked-digit:nth-child(2) { --tilt: 4deg; }
+.cracked-digit:last-child { --tilt: -4deg; }
+.water-bubbles {
+  position: absolute;
+  z-index: -1;
+  width: min(96vw, 144%);
+  height: 100%;
+}
+.breach {
+  display: none;
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+.breach img {
+  position: absolute;
+  width: 210%;
+  left: -55%;
+  top: 50%;
+  translate: 0 -50%;
+  mask-image: radial-gradient(ellipse closest-side, black 53%, transparent 100%);
+}
+.water-bubbles i, .breach i {
+  position: absolute;
+  width: max(3px, calc(var(--size) * var(--diameter) / 1000));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background:
+    radial-gradient(ellipse at 31% 14%, white 2%, #c1faff80 9%, transparent 25%),
+    radial-gradient(circle at 64% 91%, #9cfdff82, transparent 35%),
+    radial-gradient(circle at 52% 50%, transparent 47%, #8fdfff26 61%, #a4f4ffe0 69%, transparent 72%);
+  box-shadow: inset 0 .8px 1.6px #b9faffae;
+  opacity: .66;
+}
+
+/* 입을 벌린 상태의 머리만 사용한다. 물속으로 갈수록 몸과 배경이 섞인다. */
+.swim-track {
+  position: absolute;
+  top: 0;
+  left: -22%;
+  width: 144%;
+  aspect-ratio: 3 / 4;
+  transform-origin: 50% 0;
+  transform: var(--rise);
+}
+.humpback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.humpback.body {
+  mask-image: linear-gradient(black 30%, #0008 45%, transparent 61%);
+}
+/* 아래턱과 뺨의 경계는 입술의 안쪽 선을 따른다. */
+.humpback.jaw {
+  clip-path: polygon(0 0, 18% 0, 22% 8%, 26% 14%, 31% 22%, 37% 34%, 41% 42%,
+    44.5% 50%, 48% 55%, 54% 61%, 59% 63%, 66% 68%, 72% 100%, 0 100%);
+  mask-image: linear-gradient(black 32%, #0007 49%, transparent 67%);
+  transform-origin: 60% 64%;
+  opacity: 0;
+}
+.depth-message {
+  position: relative;
+  text-shadow: 0 2px 15px #03172c99;
+  margin: clamp(20px, min(14vw, 7.3svh), 82px) 0 clamp(20px, 4.5svh, 48px);
+  color: #f2f9ff;
+  font-size: clamp(1.5rem, min(3vw + .94rem, 5svh), 3rem);
+  letter-spacing: -.04em;
+  font-weight: 690;
+  line-height: 1.25;
+}
+.depth-home {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 50px;
+  min-height: clamp(48px, min(7svh, 13vw), 62px);
+  padding-inline: clamp(24px, 3vw, 38px);
+  background: #70f4e3;
+  color: #071d33;
+  text-decoration: none;
+  font-weight: 710;
+  font-size: clamp(1rem, min(4.1vw, 2.1svh), 1.2rem);
+  transition: background-color .18s;
+}
+.depth-home:hover { background: #a5fff1; }
+.depth-home:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.depth-type::after {
+  content: '';
+  position: absolute;
+  width: 100vw;
+  height: 65svh;
+  top: 98%;
+  background: linear-gradient(transparent, #00152cbb 16%, #00122694 64%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 고래가 내려가며 바다가 어두워지고 금이 간 숫자가 떠오른다. */
+  .depth::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    backdrop-filter: saturate(.48);
+    background: radial-gradient(ellipse 53% 78% at 52% 1%, #0f33343b, #02151c80 52%, #010810d9);
+    animation: deepen 2.8s 3.6s ease-in-out both;
+  }
+  .depth-type::after { animation: shade 7.8s linear both; }
+  .depth-digits { animation: swallow var(--dive) linear both; }
+  .humpback.body { animation: seal var(--dive) linear both; }
+  .humpback.jaw { animation: feed var(--dive) linear both; }
+  .cracked-digits { display: flex; }
+  .cracked-digit {
+    animation:
+      digit-rise 2.2s var(--start) cubic-bezier(.24,.53,.32,1) both,
+      digit-drift 3.8s calc(var(--start) + 2.2s) ease-in-out infinite alternate;
+  }
+  .breach { display: block; }
+  .breach .wake { animation: wake var(--dive) linear both; }
+  .breach .burst { animation: burst var(--dive) linear both; }
+  .breach .backwash { animation: backwash var(--dive) linear both; }
+  .breach i { animation: release-bubbles 1.5s cubic-bezier(.1,.64,.3,1) both; }
+  .swim-track { animation: lunge var(--dive) linear both, recoil .52s 2.5s linear; }
+  .water-bubbles i { animation: water-rise 9.6s linear infinite; }
+}
+
+/* 숫자를 한입에 삼키고 잠시 속도를 늦춘 뒤 바로 심해로 가라앉는다. */
+@keyframes lunge {
+  0%, 10% { transform: translate(-5%, 90%) rotate(-7deg) scale(.86); opacity: 0; }
+  26% { transform: translate(-3%, 34%) rotate(-4deg) scale(.96); opacity: .67; }
+  35% { transform: var(--rise); opacity: .95; }
+  40% { transform: translate(-1%, 22%) rotate(-2deg); opacity: 1; animation-timing-function: ease-in; }
+  46% { transform: translate(0, -3%) rotate(-2deg); }
+  50% { transform: translate(-37%, 4%) rotate(-22deg); }
+  54% { transform: translate(-38%, 4%) rotate(-25deg); opacity: 1; animation-timing-function: ease-in; }
+  68% { transform: translate(-34%, 20%) rotate(-21deg) scale(.93); opacity: .9; }
+  85% { transform: translate(-28%, 72%) rotate(-16deg) scale(.8); opacity: .19; }
+  100% { transform: translate(-24%, 130%) rotate(-12deg) scale(.7); opacity: 0; }
+}
+/* 404의 위치와 크기는 유지하고 양쪽 턱 뒤에 들어간 영역만 가린다. */
+@keyframes swallow {
+  0%, 46% { clip-path: inset(0); opacity: 1; }
+  49.9% { clip-path: inset(0 50%); opacity: 1; }
+  50%, 100% { clip-path: inset(0 50%); opacity: 0; }
+}
+@keyframes shade {
+  0%, 6.67%, 100% { opacity: 0; }
+  16%, 83% { opacity: 1; }
+}
+/* 턱이 움직이는 동안 원본에서 같은 부분이 이중으로 보이지 않게 가린다. */
+@keyframes seal {
+  0%, 46% { clip-path: inset(0); }
+  47%, 100% { clip-path: inset(0 0 0 60%); }
+}
+@keyframes feed {
+  0%, 45% { opacity: 0; }
+  46%, 100% { opacity: 1; }
+  0%, 46% { transform: rotateZ(0) rotateX(0); }
+  50%, 100% { transform: rotateZ(51.5deg) rotateX(23deg); }
+}
+/* 고래가 밀어낸 물, 턱이 닫히며 터지는 거품, 다시 휘감기는 물살. */
+@keyframes wake {
+  0%, 31% { opacity: 0; transform: translateY(70%) scale(.8); }
+  41% { opacity: .33; transform: translateY(39%) scale(1.22); }
+  46% { opacity: .65; transform: translateY(8%) scale(1.35) rotate(-4deg); }
+  53% { opacity: .42; transform: translateY(-14%) scale(1.67) rotate(3deg); }
+  69%, 100% { opacity: 0; transform: translateY(-41%) scale(1.95) rotate(7deg); }
+}
+@keyframes burst {
+  0%, 47% { opacity: 0; transform: translateY(-8%) scale(.2,.38); }
+  50% { opacity: .94; transform: translateY(-10%) scale(.72,.65) rotate(-9deg); }
+  54% { opacity: .92; transform: translateY(-20%) scale(1.21,1) rotate(2deg); }
+  61% { opacity: .45; transform: translateY(-35%) scale(1.62,1.38) rotate(6deg); }
+  80%, 100% { opacity: 0; transform: translateY(-56%) scale(1.86,1.55) rotate(11deg); }
+}
+@keyframes backwash {
+  0%, 48% { opacity: 0; transform: rotate(174deg) scale(.28); }
+  52% { opacity: .68; transform: rotate(188deg) scale(.74); }
+  59% { opacity: .43; transform: rotate(200deg) scale(1.36); }
+  76%, 100% { opacity: 0; transform: translateY(-24%) rotate(218deg) scale(1.7); }
+}
+@keyframes recoil {
+  0%, 100% { translate: 0 0; }
+  18% { translate: -1.8% -2%; }
+  36% { translate: 1.5% 1.3%; }
+  58% { translate: -.85% -.7%; }
+  73% { translate: .4% .3%; }
+}
+@keyframes release-bubbles {
+  0% { transform: scale(.3); opacity: 0; }
+  9% { opacity: .96; }
+  65% { opacity: .6; }
+  100% {
+    transform: translate(calc(var(--size) * var(--x)), calc(var(--size) * var(--y))) scale(1.2);
+    opacity: 0;
+  }
+}
+@keyframes water-rise {
+  0% { transform: translate(0, calc(var(--size) * .07)); opacity: 0; }
+  22% { opacity: .7; }
+  50% { transform: translate(calc(var(--size) * .016), 0); }
+  78% { opacity: .6; }
+  100% { transform: translate(0, calc(var(--size) * -.07)); opacity: 0; }
+}
+@keyframes deepen {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes digit-rise {
+  0% { opacity: 0; transform: translateY(100svh) rotate(var(--tilt)); }
+  8% { opacity: .75; }
+  68% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes digit-drift {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 0 -1.8%; rotate: calc(var(--tilt) * .1); }
+}

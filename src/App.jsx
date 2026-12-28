@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import './styles/App.css'
-import { Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { items } from './data/items.js' // 수정됨
 import Home from './pages/Home.jsx'
 import ListPage from './pages/ListPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import OceanBackground from './components/OceanBackground.jsx'
@@ -58,7 +59,7 @@ function App() {
     navigateWithTransition(keyword ? `/search?keyword=${encodeURIComponent(keyword)}` : '/list')
   }
 
-  return (
+  const layout = (
     <>
       <OceanBackground isMain={isMain} isDetail={Boolean(listMenu?.onBack && !listMenu.returnDuration)}
         offset={listMenu?.oceanOffset} returnDuration={listMenu?.returnDuration} />
@@ -67,7 +68,14 @@ function App() {
         listMenu={listMenu}
         onHomeClick={isMain ? undefined : handleLinkClick}
       />
-      <Routes>
+      <Outlet />
+      {!isMain && <Footer />}  {/* 홈은 Home.jsx 안의 Footer 사용 */}
+    </>
+  )
+
+  return (
+    <Routes>
+      <Route element={layout}>
         <Route path="/" element={<Home key={location.key} onListClick={handleLinkClick} onSearch={handleSearch} />} />
         <Route path="/search" element={<SearchResults onListMenuChange={setListMenu} closetState={closetState} />} />
         <Route path="/list" element={
@@ -75,9 +83,9 @@ function App() {
             <ListPage onListMenuChange={setListMenu} {...closetState} />
           </div>
         } />
-      </Routes>
-      {!isMain && <Footer />}  {/* 수정됨: 홈은 Home.jsx 안의 Footer 사용 */}
-    </>
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
 
