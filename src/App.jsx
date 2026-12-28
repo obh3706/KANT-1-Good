@@ -55,7 +55,7 @@ function App() {
   }
 
   function handleSearch(keyword) {
-    navigateWithTransition(`/search?keyword=${encodeURIComponent(keyword)}`)
+    navigateWithTransition(keyword ? `/search?keyword=${encodeURIComponent(keyword)}` : '/list')
   }
 
   return (
