@@ -13,8 +13,8 @@ import { MONTHS } from '../data/items.js'
 // shown: 달마다 금액이 나타났는지 (true / false 6개) / onShow: 점에 마우스를 올리면 실행할 함수. 둘 다 큰 그래프에서만 써요
   export default function PriceChart({ history, mini = false, hover, onShow, onLeave }) {  // 그림 크기와 위아래 여백. 큰 그래프는 달 이름과 가격 글자가 들어갈 자리를 더 남겨요
   const W = 300
-  const H = mini ? 40 : 104
-  const top = mini ? 6 : 32
+  const H = mini ? 40 : 130
+  const top = mini ? 6 : 30
   const bottom = mini ? 6 : 30
   // 가장 비싼 값과 싼 값, 그 차이. 값이 모두 같으면 차이가 0 이라 나눌 수 없으니 1 을 써요
   const max = Math.max(...history)

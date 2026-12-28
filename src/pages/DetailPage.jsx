@@ -1,5 +1,5 @@
 // 선택한 옷과 케어라벨을 나란히 보여주는 상세 화면 (담당: 최재선)
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect } from 'react'
 import ProductViewer from './ProductViewer.jsx'
 import CareLabel from '../components/CareLabel.jsx'
 import { unfoldProduct } from '../utils/productMotion.js'
@@ -8,7 +8,6 @@ import '../styles/DetailPage.css'
 export default function DetailPage({ item, list, closet, page, origin, setOrigin, returning, onBack, onOpen }) {
   const moving = Boolean(origin || returning)
   const index = list.findIndex(entry => entry.id === item.id)
-  const [folded, setFolded] = useState(false)
 
   useLayoutEffect(() => {
     if (!origin) return
@@ -42,8 +41,7 @@ export default function DetailPage({ item, list, closet, page, origin, setOrigin
             onNext={() => onOpen(list[index + 1].id, 1)}
           />
         </div>
-        <CareLabel item={item} closet={closet} folded={folded} setFolded={setFolded}
-          entering={moving} onBack={onBack} />
+        <CareLabel item={item} closet={closet} entering={moving} onBack={onBack} />
       </main>
     </div>
   )
