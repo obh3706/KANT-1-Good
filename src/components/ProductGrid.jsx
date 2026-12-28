@@ -18,15 +18,6 @@ export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, retur
   //   setShowPrice: showPrice 값을 바꾸는 함수
   const { visible, query, hasMatches } = closet;
 
-  // "전체 보기" 버튼은 두 군데에서 쓰이므로 변수에 한 번만 만들어 둡니다.
-  const all = (
-    // 클릭하면 빈 문자열('')로 검색해서 검색어를 지웁니다.
-    // () => 로 감싼 이유: 화면을 그릴 때가 아니라 클릭할 때 실행하기 위해서입니다.
-    <button className="all-items" onClick={() => search('')}>
-      전체 보기
-    </button>
-  );
-
   // 보여줄 옷이 하나도 없으면(배열 길이가 0이면) 아래의 안내 화면을 돌려줍니다.
   // !0은 true이기 때문입니다. return하면 함수가 끝나서 아래 코드는 실행되지 않습니다.
   if (!visible.length)
@@ -44,8 +35,6 @@ export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, retur
             제외한 옷 복원하기
           </button>
         )}
-        {/* 검색어가 있을 때만 "전체 보기" 버튼을 보여줍니다. */}
-        {query && all}
       </main>
     );
 
@@ -60,8 +49,6 @@ export function ProductGrid({ closet, search, openDrawer, onOpen, leaving, retur
       {/* 제목과 버튼이 있는 상단 도구 막대 */}
       <div className="toolbar">
         <h1>{query ? `‘${query}’ 검색 결과` : '어떤 옷을 남길까요?'}</h1>
-        {/* 목록이 걸러진 상태일 때만 "전체 보기" 버튼을 보여줍니다. */}
-        {closet.narrowed && all}
       </div>
       {/* 카드를 늘어놓는 판. data-count에 옷 개수를 담아 CSS에서 활용할 수 있습니다. */}
       <div className="board" data-count={visible.length}>

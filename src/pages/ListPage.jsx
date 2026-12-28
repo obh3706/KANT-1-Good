@@ -8,8 +8,8 @@ import { readProductPosition, unfoldProduct } from '../utils/productMotion.js'
 import { oceanOffset } from '../utils/oceanMotion.js'
 import '../styles/ProductTransition.css'
 
-export default function ListPage({ initialQuery = '', onDetailChange, onListMenuChange }) {
-  const [remaining, setRemaining] = useState(items)
+export default function ListPage({ initialQuery = '', onDetailChange, onListMenuChange,
+  remaining, setRemaining, locked, setLocked }) { // 수정됨: 제외·보호 기록은 App 에서 받아요
   const [detail, setDetail] = useState(null)
   const detailId = detail?.id
   const returning = detail?.returning
@@ -20,7 +20,6 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
   const [selectedId, setSelectedId] = useState(null)
   const [query, setQuery] = useState(initialQuery)
   const [showPrice, setShowPrice] = useState(false)
-  const [locked, setLocked] = useState([])            // 추가
   const [restoreOpen, setRestoreOpen] = useState(false) // 수정됨: 복원 팝업이 열렸는지
 
   const excluded = items.filter(item => !remaining.includes(item))
@@ -112,6 +111,7 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
     locked,                 // 추가
     toggleLock,             // 추가
   }
+  const visibleCount = closet.visible.length // 12.28 수정됨: 검색 결과까지 반영한 개수
   const detailItem = remaining.find(item => item.id === detailId)
   const isDetail = Boolean(detailItem)
   useEffect(() => {
@@ -122,14 +122,14 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
   useLayoutEffect(() => {
     onListMenuChange?.({
       count: excluded.length,
-      remainingCount: remaining.length,
+      remainingCount: visibleCount, // 수정됨: 화면에 보이는 옷 개수
       open: openDrawer,
       onBack: isDetail ? backToList : undefined,
       oceanOffset: offset,
       returnDuration: returning?.duration,
     })
     return () => onListMenuChange?.(null)
-  }, [excluded.length, remaining.length, isDetail, offset, returning, onListMenuChange])
+  }, [excluded.length, visibleCount, isDetail, offset, returning, onListMenuChange])
 
   return (
     <>

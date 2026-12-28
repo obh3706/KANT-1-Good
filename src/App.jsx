@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import './styles/App.css'
 import { Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { items } from './data/items.js' // 수정됨
 import Home from './pages/Home.jsx'
 import ListPage from './pages/ListPage.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import OceanBackground from './components/OceanBackground.jsx'
 
-function SearchResults({ onListMenuChange }) {
+function SearchResults({ onListMenuChange, closetState }) {
   const [params] = useSearchParams()
   const keyword = params.get('keyword') || ''
   return (
     <div className="search-page list-page">
-      <ListPage key={keyword} initialQuery={keyword} onListMenuChange={onListMenuChange} />
+      <ListPage key={keyword} initialQuery={keyword} onListMenuChange={onListMenuChange} {...closetState} />
     </div>
   )
 }
@@ -23,6 +24,11 @@ function App() {
   const isMain = location.pathname === '/'
   const [listMenu, setListMenu] = useState(null)
   const pageReady = useRef(null)
+
+  // 수정됨: 제외·보호 기록은 화면을 옮겨도 사라지지 않게 App 에 저장해요
+  const [remaining, setRemaining] = useState(items)
+  const [locked, setLocked] = useState([])
+  const closetState = { remaining, setRemaining, locked, setLocked }
 
   // 새 화면이 실제로 렌더링된 뒤에 전환을 시작합니다.
   useEffect(() => {
@@ -63,10 +69,10 @@ function App() {
       />
       <Routes>
         <Route path="/" element={<Home key={location.key} onListClick={handleLinkClick} onSearch={handleSearch} />} />
-        <Route path="/search" element={<SearchResults onListMenuChange={setListMenu} />} />
+        <Route path="/search" element={<SearchResults onListMenuChange={setListMenu} closetState={closetState} />} />
         <Route path="/list" element={
           <div className="search-page list-page">
-            <ListPage onListMenuChange={setListMenu} />
+            <ListPage onListMenuChange={setListMenu} {...closetState} />
           </div>
         } />
       </Routes>
