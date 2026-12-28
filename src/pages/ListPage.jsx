@@ -17,7 +17,6 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
   const page = useRef(null)
   const [origin, setOrigin] = useState(null)
   const returnScroll = useRef(0)
-  const [selectedId, setSelectedId] = useState(null)
   const [query, setQuery] = useState(initialQuery)
   const [showPrice, setShowPrice] = useState(false)
   const [restoreOpen, setRestoreOpen] = useState(false) // 수정됨: 복원 팝업이 열렸는지
@@ -99,8 +98,6 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
     isProtected: id => locked.includes(id),
     toggleProtect: toggleLock,
     hold: () => {},
-    select: id => setSelectedId(prev => prev === id ? null : id),
-    selectedId,
     visible: remaining.filter(matches),
     query,
     hasMatches: items.some(matches),

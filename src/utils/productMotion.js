@@ -173,6 +173,7 @@ export function unfoldProduct(page, origin, finish, { returning = false, duratio
   const cord = find('.label-back .tag-cord')
   Object.assign(cord.style, origin.cord)
   const stopFollowing = followCollar(label, photo)
+  const stopBridge = bridgeCord(label, photo, cord, origin, returning, total)
 
   // 스크롤을 되돌린 거리만큼 본문을 같은 프레임에 올려 두고 라벨을 접으며 제자리로 내립니다.
   if (scroll) {
@@ -202,11 +203,8 @@ export function unfoldProduct(page, origin, finish, { returning = false, duratio
   play(find('.label-front'), [{ filter: 'brightness(.76)' }, { filter: 'brightness(1)' }], 240, duration * .5)
   // 밑단에서 택이 떨어지면 옷이 끈 끝을 가리고, 첫 장이 열리며 라벨 구멍이 드러납니다.
   play(label, [{ zIndex: 2 }, { zIndex: 0 }], 410)
-  const handoff = duration * .3
-  play(cord, [{ opacity: 1 }, { opacity: 0 }], 80, handoff)
-  for (const el of page.querySelectorAll('.string.show, .string-phone')) {
-    play(el, [{ opacity: 0 }, { opacity: 1 }], 80, handoff)
-  }
+  play(cord, [{ opacity: 1 }, { opacity: 0 }], sequenceDuration * .1)
+  for (const el of page.querySelectorAll('.string.show, .string-phone')) play(el, [{ opacity: 0 }, { opacity: 1 }], sequenceDuration * .05, sequenceDuration * .95)
   for (const el of page.querySelectorAll('.arrow, .count')) {
     play(el, [{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], 215, duration * .7)
   }
@@ -235,8 +233,95 @@ export function unfoldProduct(page, origin, finish, { returning = false, duratio
   return () => {
     cancelled = true
     stopFollowing()
+    stopBridge()
     animations.forEach(animation => animation.cancel())
     label.style.transformOrigin = ''
     if (scroll && page.isConnected) page.scrollTop = scroll
   }
+}
+// Morph the list cord into the detail image's curve throughout the transition.
+function bridgeCord(label, photo, cord, origin, returning, total) {
+  const desktop = label.querySelector('.string.show')
+  const string = desktop.offsetWidth ? desktop : label.querySelector('.string-phone')
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  const path = document.createElementNS(ns, 'path')
+  svg.setAttribute('viewBox', '0 0 1 1')
+  svg.setAttribute('preserveAspectRatio', 'none')
+  svg.setAttribute('aria-hidden', 'true')
+  Object.assign(svg.style, { position: 'absolute', left: string.offsetLeft + 'px', top: string.offsetTop + 'px', width: string.offsetWidth + 'px', height: string.offsetHeight + 'px', overflow: 'visible', pointerEvents: 'none', opacity: '0' })
+  Object.assign(path.style, { fill: 'none', stroke: '#e9d8b4', strokeLinecap: 'round', filter: 'drop-shadow(0 1px 1px #281900bd)' })
+  path.setAttribute('vector-effect', 'non-scaling-stroke')
+  svg.appendChild(path)
+  string.parentNode.appendChild(svg)
+  const short = [[62, 56], [44, 51], [5, 53], [6, 20], [6, 14], [21, 6], [11, 24], [11, 24], [40, 34], [62, 56]]
+  const chart = [[1, .28], [.962, .056], [.812, .059], [.545, .059], [.438, .059], [.339, .292], [.248, .524], [.158, .756], [.075, .989], [0, .989]]
+  const phone = [[0, 1], [.13, .87], [.612, .77], [.859, .618], [1.068, .49], [1.029, .299], [.891, .191], [.742, .06], [.378, -.012], [0, .015]]
+  const long = string === desktop ? chart : phone
+  // Keep the tail in photo coordinates while the product moves.
+  const restTail = new DOMPoint(...long[9]).matrixTransform(svg.getScreenCTM())
+  const restPhoto = photo.getBoundingClientRect()
+  const endAnchor = [(restTail.x - restPhoto.left) / restPhoto.width, (restTail.y - restPhoto.top) / restPhoto.height]
+  const { tag, photo: start } = origin
+  const dx = tag.x - Math.cos(tag.angle) * tag.width * .44 - start.x
+  const dy = tag.y - Math.sin(tag.angle) * tag.width * .44 - start.y
+  const c = Math.cos(start.angle), s = Math.sin(start.angle)
+  const clamp = n => Math.max(0, Math.min(1, n))
+  const startAnchor = [clamp(.5 + (dx * c + dy * s) / start.width), clamp(.5 + (-dx * s + dy * c) / start.height)]
+  const started = performance.now()
+  let frame
+  function update(now) {
+    svg.style.transform = string.style.transform
+    svg.style.transformOrigin = string.style.transformOrigin
+    const source = cord.getScreenCTM()
+    const target = svg.getScreenCTM()
+    const elapsed = Math.min(1, (now - started) / Math.max(1, total))
+    const t = returning ? 1 - elapsed : elapsed
+    if (source && target) {
+      const phase = Math.min(1, t / .8)
+      const blend = phase * phase * (3 - 2 * phase)
+      const inverse = target.inverse()
+      const points = short.map(([x, y], i) => {
+        const start = new DOMPoint(x, y).matrixTransform(source)
+        const end = new DOMPoint(...long[i]).matrixTransform(target)
+        const p = new DOMPoint(start.x + (end.x - start.x) * blend, start.y + (end.y - start.y) * blend).matrixTransform(inverse)
+        return p
+      })
+      const coat = photo.getBoundingClientRect()
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(photo).transform)
+      const w = photo.offsetWidth, h = photo.offsetHeight
+      const minX = Math.min(0, matrix.a * w, matrix.c * h, matrix.a * w + matrix.c * h)
+      const minY = Math.min(0, matrix.b * w, matrix.d * h, matrix.b * w + matrix.d * h)
+      const ax = (startAnchor[0] + (endAnchor[0] - startAnchor[0]) * blend) * w
+      const ay = (startAnchor[1] + (endAnchor[1] - startAnchor[1]) * blend) * h
+      const attached = new DOMPoint(coat.left + matrix.a * ax + matrix.c * ay - minX, coat.top + matrix.b * ax + matrix.d * ay - minY).matrixTransform(inverse)
+      const diffX = attached.x - points[9].x, diffY = attached.y - points[9].y
+      for (let i = 0; i < points.length; i++) {
+        const weight = Math.max(0, (i - 3) / 6)
+        points[i].x += diffX * weight
+        points[i].y += diffY * weight
+      }
+      // Align neighbouring handles so the morph never forms a corner.
+      for (const i of [3, 6]) {
+        const a = points[i - 1], p = points[i], b = points[i + 1]
+        const vx = b.x - a.x, vy = b.y - a.y
+        const length = Math.hypot(vx, vy) || 1
+        const before = Math.hypot(p.x - a.x, p.y - a.y) / length
+        const after = Math.hypot(b.x - p.x, b.y - p.y) / length
+        a.x = p.x - vx * before
+        a.y = p.y - vy * before
+        b.x = p.x + vx * after
+        b.y = p.y + vy * after
+      }
+      for (let i = 0; i < points.length; i++) points[i] = [points[i].x, points[i].y].join(' ')
+        path.setAttribute('d', `M ${points[0]} C ${points[1]} ${points[2]} ${points[3]} C ${points[4]} ${points[5]} ${points[6]} C ${points[7]} ${points[8]} ${points[9]}`)
+      const targetWidth = Math.hypot(target.a, target.b) * (string === desktop ? 5 / 936 : 5 / 384)
+      path.style.strokeWidth = String(1.8 * Math.hypot(source.a, source.b) * (1 - blend) + targetWidth * blend)
+      svg.style.opacity = String(Math.max(0, Math.min(1, t / .1, (1 - t) / .05)))
+    }
+    if (elapsed < 1) frame = requestAnimationFrame(update)
+      else svg.remove()
+  }
+  frame = requestAnimationFrame(update)
+  return () => { cancelAnimationFrame(frame); svg.remove() }
 }
