@@ -29,6 +29,7 @@
     display: grid;
     grid-template: 100% / 100%;
     place-items: center;
+    contain: size;
     width: min(100%, var(--size));
     aspect-ratio: 1;
 }
