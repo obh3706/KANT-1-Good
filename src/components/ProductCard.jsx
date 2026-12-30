@@ -24,7 +24,13 @@ export default function ProductCard({ item, locked, onToggle, onRemove, onOpen, 
         aria-label={`${item.name} 상세 보기`}
         aria-describedby={`price-${item.id}`}
       >
-        <img src={item.image} alt="" />
+        <span className="card-photo">
+          <img src={item.image} alt="" style={{
+            '--photo-scale': item.card.scale,
+            '--photo-x': item.card.offsetX,
+            '--photo-y': item.card.offsetY,
+          }} />
+        </span>
         <PriceTag item={item} />
         <TagCord card />
       </button>

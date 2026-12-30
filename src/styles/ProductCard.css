@@ -21,14 +21,25 @@
     letter-spacing: inherit;
 }
 
-.product .product-open img {
+/* 정사각형 칸은 택의 자리를 유지하고, 그 안에서만 옷의 여백을 맞춥니다. */
+.product .card-photo {
     position: relative;
     z-index: 1;
     right: var(--shift);
-    display: block;
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
     width: min(100%, var(--size));
     aspect-ratio: 1;
-    object-fit: contain;
+}
+
+/* 전환 시작 시 실제 너비를 읽을 수 있게 scale 변환 대신 width를 조절합니다. */
+.product .card-photo img {
+    position: relative;
+    left: var(--photo-x);
+    top: var(--photo-y);
+    width: calc(100% * var(--photo-scale));
+    aspect-ratio: 900 / 915;
     transform: rotate(var(--rot, 0deg));
     filter: drop-shadow(1px 6px 0 #010f2070) drop-shadow(0 12px 18px #02142645);
 }

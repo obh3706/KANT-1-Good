@@ -161,7 +161,7 @@ export function unfoldProduct(page, origin, finish, { returning = false, duratio
     play(find('.fold-bar'), [{ opacity: 0 }, { opacity: 1 }], 180, 920)
   }
 
-  // 옷깃 위치를 맞춘 상세 사진과 목록 사진의 여백 차이는 마지막에 겹쳐 넘깁니다.
+  // 복귀 마지막에는 옷의 그림자와 접힌 택을 목록 카드로 부드럽게 넘깁니다.
   if (returning) {
     const card = page.previousElementSibling?.querySelector('.product[data-leaving] .product-open')
     if (card) {

@@ -15,6 +15,7 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
   const returning = detail?.returning
   const offset = oceanOffset(detail?.steps ?? 0)
   const page = useRef(null)
+  const photoRequest = useRef(0)
   const [origin, setOrigin] = useState(null)
   const returnScroll = useRef(0)
   const [query] = useState(initialQuery)
@@ -47,6 +48,20 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
     returnScroll.current = window.scrollY
     setOrigin(readProductPosition(button))
     setDetail({ id, steps: 0 })
+  }
+
+  async function changeDetail(id, direction) {
+    // 숨겨진 목록의 사진이 준비되면 옷과 가격 택을 함께 바꿉니다.
+    const view = page.current
+    const photo = view.previousElementSibling.querySelector(`.product[data-id="${id}"] img`)
+    const request = ++photoRequest.current
+    await photo?.decode().catch(() => {}) // 실패해도 대체 텍스트로 상품을 볼 수 있습니다.
+
+    // 기다리는 중 다른 옷을 선택하거나 목록으로 돌아간 경우에는 무시합니다.
+    if (photoRequest.current !== request || page.current !== view || view.inert) return
+    setDetail(current => current && !current.returning
+      ? { id, steps: current.steps + direction }
+      : current)
   }
 
   function backToList() {
@@ -135,7 +150,7 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
       {detailItem && (
         <DetailPage key={detailId} item={detailItem} list={closet.visible} closet={closet}
           page={page} origin={origin} setOrigin={setOrigin} returning={returning} onBack={backToList}
-          onOpen={(id, direction) => setDetail({ id, steps: detail.steps + direction })} />
+          onOpen={changeDetail} />
       )}
       {/* 목록과 상세 화면에서 같은 복원 팝업을 사용합니다. */}
       {restoreOpen && (
