@@ -65,12 +65,13 @@ export function createCordRenderer(detail) {
     if (blend < 1 && card) {
       const matrix = card.getScreenCTM()
       if (matrix) {
-        // 카드가 뒤집힐 때도 움직이는 고리의 좌표를 같은 화면 좌표계에 놓습니다.
+        // getScreenCTM()이 SVGMatrix를 반환하는 브라우저에서도 동작하도록
+        // SVGMatrix와 DOMMatrix가 공유하는 여섯 계수로 화면 좌표를 구합니다.
+        const { a, b, c, d, e, f } = matrix
         const [neckX, neckY] = points.at(-1)
         for (const [i, [x, y]] of cardLoop.entries()) {
-          const start = matrix.transformPoint({ x, y })
-          points[i][0] = mix(start.x - frame.left, points[i][0], blend)
-          points[i][1] = mix(start.y - frame.top, points[i][1], blend)
+          points[i][0] = mix(a * x + c * y + e - frame.left, points[i][0], blend)
+          points[i][1] = mix(b * x + d * y + f - frame.top, points[i][1], blend)
         }
 
         // 고리가 풀리면 끝점을 옷 밑단부터 옷깃까지 따라가게 합니다.
@@ -83,7 +84,7 @@ export function createCordRenderer(detail) {
           points[i][0] += dx * weight
           points[i][1] += dy * weight
         }
-        thickness = mix(1.8 * Math.hypot(matrix.a, matrix.b), thickness, blend)
+        thickness = mix(1.8 * Math.hypot(a, b), thickness, blend)
       }
     }
 

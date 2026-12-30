@@ -30,7 +30,7 @@ function fixture(width, zoom) {
     '.viewer img': { getBoundingClientRect: () => photo },
     '.label-back .tag-cord': {
       getScreenCTM: () => ({
-        a: .75, b: 0, transformPoint: ({ x, y }) => ({ x: x * .75 + 140, y: y * .75 + 280 }),
+        a: .75, b: 0, c: 0, d: .75, e: 140, f: 280,
       }),
     },
   }
@@ -82,6 +82,14 @@ test('진입과 복귀를 같은 진행률에서 그리면 경로·두께가 같
     assert.deepEqual(snapshot(), frames[i])
   }
   assert.equal(snapshot().d, cordPath(cardLoop.map(([x, y]) => [x * .75 + 140 - frame.left, y * .75 + 280 - frame.top])))
+})
+
+test('transformPoint가 없는 SVGMatrix로 회전된 택 고리가 첫 프레임에 그려집니다', () => {
+  const { frame, nodes, draw, snapshot } = fixture(1440, .82)
+  nodes['.label-back .tag-cord'].getScreenCTM = () => ({ a: 0, b: .5, c: -.5, d: 0, e: 245, f: 320 })
+  draw(0)
+  const rotated = cardLoop.map(([x, y]) => [245 - y / 2 - frame.left, 320 + x / 2 - frame.top])
+  assert.equal(snapshot().d, cordPath(rotated))
 })
 
 test('스크롤은 곡선을 유지하고 라벨이 이동하면 구멍을 따라갑니다', () => {
