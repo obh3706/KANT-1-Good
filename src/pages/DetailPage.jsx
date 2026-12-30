@@ -1,6 +1,7 @@
 // 선택한 옷과 케어라벨을 나란히 보여주는 상세 화면 (담당: 최재선)
 import { useLayoutEffect } from 'react'
 import ProductViewer from './ProductViewer.jsx'
+import TagCord from '../components/TagCord.jsx'
 import CareLabel from '../components/CareLabel.jsx'
 import { unfoldProduct } from '../utils/productMotion.js'
 import '../styles/DetailPage.css'
@@ -14,10 +15,10 @@ export default function DetailPage({ item, list, closet, page, origin, setOrigin
     const detail = page.current
     let cancelled = false
     let stop
-    // 처음 들어올 때도 옷과 끈이 모두 준비된 프레임에서 전환을 시작합니다.
-    const images = [...detail.querySelectorAll('.viewer img, .string.show, .string-phone')]
+    // 끈은 인라인 SVG라서 옷 사진만 준비되면 전환할 수 있습니다.
+    const photo = detail.querySelector('.viewer img')
     detail.setAttribute('data-loading', '')
-    Promise.allSettled(images.filter(img => img.offsetWidth).map(img => img.decode())).then(() => {
+    photo.decode().catch(() => {}).then(() => {
       if (cancelled) return
       detail.removeAttribute('data-loading')
       stop = unfoldProduct(detail, origin, () => setOrigin(null))
@@ -42,6 +43,7 @@ export default function DetailPage({ item, list, closet, page, origin, setOrigin
           />
         </div>
         <CareLabel item={item} closet={closet} entering={moving} onBack={onBack} />
+        <TagCord moving={moving} />
       </main>
     </div>
   )

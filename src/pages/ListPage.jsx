@@ -17,7 +17,7 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
   const page = useRef(null)
   const [origin, setOrigin] = useState(null)
   const returnScroll = useRef(0)
-  const [query, setQuery] = useState(initialQuery)
+  const [query] = useState(initialQuery)
   const [showPrice, setShowPrice] = useState(false)
   const [restoreOpen, setRestoreOpen] = useState(false) // 수정됨: 복원 팝업이 열렸는지
 
