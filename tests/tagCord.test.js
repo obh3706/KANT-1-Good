@@ -1,8 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cardLoop, cordPath, createCordRenderer } from '../src/utils/tagCord.js'
+import { cordPoints, createCordRenderer } from '../src/utils/tagCord.js'
 
-// 브라우저가 돌려주는 화면 좌표를 고정하고, 실제 SVG에 기록될 값만 수집합니다.
 function fixture(width, zoom) {
   const stacked = width <= 800
   const frame = { left: 7, top: -42, width, height: 1040 }
@@ -16,36 +15,39 @@ function fixture(width, zoom) {
     left: frame.left + (stacked ? width / 2 : width * .77) - 10 * zoom,
     top: stacked ? photo.top + photo.height + 79 : photo.top + 17 * zoom,
     width: 20 * zoom, height: 20 * zoom,
+    get bottom() { return this.top + this.height },
   }
+  const tag = { left: hole.left - 130, right: hole.left + 150, top: hole.top - 17 }
+  const rect = box => ({ getBoundingClientRect: () => box })
   const attrs = {}
-  const setAttribute = (key, value) => { attrs[key] = value }
+  const tip = { style: {}, setAttribute: (key, value) => { attrs['tip-' + key] = value } }
   const svg = {
-    style: {}, setAttribute, getBoundingClientRect: () => frame,
-    querySelector: () => ({ setAttribute }),
+    ...rect(frame), style: {},
+    setAttribute: (key, value) => { attrs[key] = value },
+    querySelector: () => ({ setAttribute: (key, value) => { attrs[key] = value } }),
     ownerDocument: { defaultView: { matchMedia: () => ({ matches: stacked }) } },
   }
   const nodes = {
-    '.detail-cord': svg,
-    '.hole': { getBoundingClientRect: () => hole },
-    '.viewer img': { getBoundingClientRect: () => photo },
-    '.label-back .tag-cord': {
-      getScreenCTM: () => ({
-        a: .75, b: 0, c: 0, d: .75, e: 140, f: 280,
-      }),
-    },
+    '.detail-cord': svg, '.tag-cord': svg, '.cord-tip': tip,
+    '.hole': rect(hole), '.ticket-hole': rect(hole),
+    '.label-heading': rect(tag), '.hang-tag': rect(tag),
+    '.viewer img': rect(photo), img: rect(photo),
   }
-  const detail = { querySelector: selector => nodes[selector] }
-  const draw = createCordRenderer(detail)
-  const snapshot = () => ({ ...attrs, thickness: svg.style.fontSize })
-  return { frame, hole, photo, draw, snapshot, nodes, detail }
+  const container = { querySelector: selector => nodes[selector] }
+  const draw = createCordRenderer(container)
+  const snapshot = () => ({ ...attrs, thickness: svg.style.fontSize, ...tip.style })
+  return { frame, hole, photo, tag, draw, snapshot, container }
 }
 
 for (const [width, zoom] of [[390, 1], [800, 1], [801, 1], [1024, .55], [1280, .67], [1440, .82], [1920, 1]]) {
   test(`${width}px, zoom ${zoom} — 진입 마지막 경로와 정지·복귀 첫 경로 일치`, () => {
-    const { frame, hole, photo, draw, snapshot, nodes, detail } = fixture(width, zoom)
+    const { frame, hole, photo, draw, snapshot, container } = fixture(width, zoom)
     draw(.8)
     const expected = snapshot()
     assert.equal(expected.viewBox, `0 0 ${width} ${frame.height}`)
+    assert.equal(expected['tip-viewBox'], expected.viewBox)
+    assert.equal(expected.thickness, expected.fontSize)
+    assert.doesNotMatch(expected.clipPath, /NaN|Infinity/)
     const coords = expected.d.slice(1).replace('C', '').split(/[ ,]/).map(Number)
     assert.equal(coords.length, 20)
     assert.ok(coords.every(Number.isFinite))
@@ -55,25 +57,16 @@ for (const [width, zoom] of [[390, 1], [800, 1], [801, 1], [1024, .55], [1280, .
       draw(t)
       assert.deepEqual(snapshot(), expected)
     }
-    // 정지·상품 넘기기·동작 줄이기 모드에서는 뒤집는 택이 없습니다.
-    const card = nodes['.label-back .tag-cord']
-    delete nodes['.label-back .tag-cord']
-    createCordRenderer(detail)()
-    assert.deepEqual(snapshot(), expected)
-    nodes['.label-back .tag-cord'] = card
-    createCordRenderer(detail)(1)
+    createCordRenderer(container)()
     assert.deepEqual(snapshot(), expected)
   })
 }
 
-test('진입과 복귀를 같은 진행률에서 그리면 경로·두께가 같고 마지막에 고리가 복원됩니다', () => {
-  const { frame, draw, snapshot } = fixture(1280, .72)
+test('목록과 상세 첫 프레임에서 같은 열린 끈을 사용하고 역재생해도 경로가 같다', () => {
+  const { draw, snapshot, container } = fixture(1280, .72)
   const frames = Array.from({ length: 101 }, (_, i) => {
     draw(i / 100)
-    const values = snapshot()
-    assert.doesNotMatch(values.d, /NaN|Infinity/)
-    assert.ok(parseFloat(values.thickness) > 0)
-    return values
+    return snapshot()
   })
   assert.notEqual(frames[0].d, frames[50].d)
   assert.notEqual(frames[50].d, frames[100].d)
@@ -81,22 +74,45 @@ test('진입과 복귀를 같은 진행률에서 그리면 경로·두께가 같
     draw(i / 100)
     assert.deepEqual(snapshot(), frames[i])
   }
-  assert.equal(snapshot().d, cordPath(cardLoop.map(([x, y]) => [x * .75 + 140 - frame.left, y * .75 + 280 - frame.top])))
+  createCordRenderer(container, true)(0)
+  assert.deepEqual(snapshot(), frames[0])
 })
 
-test('transformPoint가 없는 SVGMatrix로 회전된 택 고리가 첫 프레임에 그려집니다', () => {
-  const { frame, nodes, draw, snapshot } = fixture(1440, .82)
-  nodes['.label-back .tag-cord'].getScreenCTM = () => ({ a: 0, b: .5, c: -.5, d: 0, e: 245, f: 320 })
-  draw(0)
-  const rotated = cardLoop.map(([x, y]) => [245 - y / 2 - frame.left, 320 + x / 2 - frame.top])
-  assert.equal(snapshot().d, cordPath(rotated))
+test('옷과 택이 움직이는 동안 구멍과 옷깃에 고정되고 곡선 두 이음점이 꺾이지 않는다', () => {
+  for (const width of [320, 390, 800, 801, 961, 1440, 1920]) {
+    const { frame, hole, photo } = fixture(width, 1)
+    const stacked = width <= 800
+    for (const startX of [.23, .5, .77]) {
+      for (let ms = 0; ms <= 1100; ms += 5) {
+        const t = ms / 1100
+        const u = Math.min(1, ms / 828)
+        const shift = (1 - u) * (startX - (stacked ? .5 : .28)) * width
+        const coat = { ...photo, left: photo.left + shift, top: photo.top + (1 - u) * 103 }
+        const eye = {
+          ...hole,
+          left: (1 - u) * (frame.left + width * startX - 50) + u * hole.left,
+          top: (1 - u) * (coat.top + coat.height) + u * hole.top,
+        }
+        const p = cordPoints(frame, eye, coat, stacked, t)
+        assert.deepEqual(p[0], [eye.left + eye.width / 2 - frame.left, eye.top + eye.height / 2 - frame.top])
+        assert.deepEqual(p[9], [coat.left + coat.width / 2 - frame.left, coat.top + coat.height * .3 - frame.top])
+        assert.ok(p.flat().every(Number.isFinite))
+        for (const i of [3, 6]) {
+          const [ax, ay] = p[i].map((v, j) => v - p[i-1][j])
+          const [bx, by] = p[i+1].map((v, j) => v - p[i][j])
+          assert.ok(Math.abs(ax * by - ay * bx) < 1e-7)
+          assert.ok(ax * bx + ay * by > 0)
+        }
+      }
+    }
+  }
 })
 
 test('스크롤은 곡선을 유지하고 라벨이 이동하면 구멍을 따라갑니다', () => {
-  const { frame, hole, photo, draw, snapshot } = fixture(390, 1)
+  const { frame, hole, photo, tag, draw, snapshot } = fixture(390, 1)
   draw()
   const initial = snapshot()
-  for (const box of [frame, hole, photo]) box.top -= 80
+  for (const box of [frame, hole, photo, tag]) box.top -= 80
   draw()
   assert.deepEqual(snapshot(), initial)
   hole.top += 45

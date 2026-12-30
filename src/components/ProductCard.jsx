@@ -1,5 +1,5 @@
 import '../styles/ProductCard.css'
-import { CardCord } from './TagCord.jsx'
+import TagCord from './TagCord.jsx'
 import ProtectButton from './ProtectButton.jsx'
 
 export function PriceTag({ item, duplicate = false }) {
@@ -9,7 +9,7 @@ export function PriceTag({ item, duplicate = false }) {
         <span className="name">{item.name}</span>
         <strong className="price" id={duplicate ? undefined : `price-${item.id}`}>{item.price.toLocaleString()}원</strong>
       </span>
-      <CardCord />
+      {!duplicate && <span className="ticket-hole" aria-hidden="true" />}
     </span>
   )
 }
@@ -26,6 +26,7 @@ export default function ProductCard({ item, locked, onToggle, onRemove, onOpen, 
       >
         <img src={item.image} alt="" />
         <PriceTag item={item} />
+        <TagCord card />
       </button>
 
       <button className="remove" onClick={onRemove} disabled={locked}>제외</button>

@@ -16,12 +16,12 @@ function position(element) {
 export function readProductPosition(button) {
   if (!button.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
   const { left, top, width } = button.closest('.results').getBoundingClientRect()
-  const cord = getComputedStyle(button.querySelector('.tag-cord'))
+  const eyelet = button.querySelector('.ticket-hole')
   return {
     grid: { left, top, width },
     photo: position(button.querySelector('img')),
     tag: position(button.querySelector('.hang-tag')),
-    cord: { width: cord.width, transform: cord.transform },
+    eyelet: { left: eyelet.offsetLeft, size: eyelet.offsetWidth },
   }
 }
 
@@ -99,8 +99,20 @@ export function unfoldProduct(page, origin, finish, { returning = false, duratio
     height: tag.height + 'px',
     transform: `scale(${1 / width / zoom}, ${1 / height / zoom})`,
   })
-  const cord = find('.label-back .tag-cord')
-  Object.assign(cord.style, origin.cord)
+  // 종이가 뒤집혀도 구멍은 같은 면에 남습니다. 작은 택 왼쪽에서
+  // 먼저 위로 올라온 뒤 글자를 가리지 않게 윗변을 따라 이동합니다.
+  const hole = find('.hole')
+  const holeY = hole.offsetTop + hole.offsetHeight / 2
+  const offsetX = (origin.eyelet.left - tag.width / 2) / (width * zoom)
+  const offsetY = cap.height / (2 * zoom) - holeY
+  const size = origin.eyelet.size / (hole.offsetWidth * zoom)
+  const edgeY = Math.max(15, cap.height * .11 / zoom) - holeY
+  play(hole, [
+    { transform: `translateY(${offsetY}px) scale(${size / width}, ${size / height})`, easing: 'ease-in-out' },
+    { transform: `translateY(${edgeY}px) scale(.8)`, easing: 'ease-in-out' },
+    { transform: 'none' },
+  ], 580, 0, 'linear')
+  play(hole, [{ translate: offsetX + 'px' }, { translate: '0px' }], 410, 290)
 
   // 스크롤을 되돌린 거리만큼 본문을 같은 프레임에 올려 두고 라벨을 접으며 제자리로 내립니다.
   if (scroll) {
@@ -128,23 +140,16 @@ export function unfoldProduct(page, origin, finish, { returning = false, duratio
   ], duration * .76, duration * .24)
   play(back, [{ filter: 'brightness(1)' }, { filter: 'brightness(.77)' }], 190, duration * .33)
   play(find('.label-front'), [{ filter: 'brightness(.76)' }, { filter: 'brightness(1)' }], 240, duration * .5)
-  // 밑단에서 택이 떨어지면 옷이 끈 끝을 가리고, 첫 장이 열리며 라벨 구멍이 드러납니다.
-  const detailCord = find('.detail-cord')
-  for (const el of [label, detailCord]) play(el, [{ zIndex: 2 }, { zIndex: 0 }], 410)
-  // 첫 10%에만 가격 택의 고리를 넘겨받고, 상세 화면에서는 같은 SVG를 유지합니다.
-  play(cord, [{ opacity: 1 }, { opacity: 0 }], sequenceDuration * .1, 0, 'linear')
-  const cordMotion = play(detailCord, [
-    { opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1 },
-  ], sequenceDuration, 0, 'linear')
+  // 사진이 끈을 가리는 순서는 그대로 두고, 움직이는 구멍에서 옷깃까지 그립니다.
+  // 빈 키프레임으로 전체 전환과 같은 시계를 사용합니다. 택이 멈춘 뒤에도
+  // 끈 가운데가 가라앉을 때까지 추적하고, 복귀 시에는 역순으로 재생합니다.
+  const clock = play(find('.detail-cord'), [], sequenceDuration, 0, 'linear')
   const drawCord = createCordRenderer(page)
   let frame
   function trackCord() {
-    // 같은 애니메이션 시계를 써서 복귀할 때도 같은 곡선을 역순으로 그립니다.
-    const progress = cordMotion.effect.getComputedTiming().progress
-    drawCord(progress ?? (returning ? 1 : 0))
-    if (cordMotion.playState !== 'finished') frame = requestAnimationFrame(trackCord)
+    drawCord(clock.effect.getComputedTiming().progress ?? (returning ? 1 : 0))
+    if (clock.playState !== 'finished') frame = requestAnimationFrame(trackCord)
   }
-  trackCord()
   for (const el of page.querySelectorAll('.arrow, .count')) {
     play(el, [{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], 215, duration * .7)
   }
@@ -161,9 +166,12 @@ export function unfoldProduct(page, origin, finish, { returning = false, duratio
     const card = page.previousElementSibling?.querySelector('.product[data-leaving] .product-open')
     if (card) {
       play(card, [{ visibility: 'visible', opacity: 1 }, { visibility: 'visible', opacity: 0 }], 120)
-      for (const el of [photo, label]) play(el, [{ opacity: 0 }, { opacity: 1 }], 120)
+      for (const el of [photo, label, find('.detail-cord'), find('.cord-tip')]) {
+        play(el, [{ opacity: 0 }, { opacity: 1 }], 120)
+      }
     }
   }
+  trackCord()
 
   // 나가기, 옷 변경, 개발 모드의 재마운트 때 이전 애니메이션을 정리해요.
   let cancelled = false

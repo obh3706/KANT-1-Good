@@ -109,20 +109,9 @@
    padding: 76px 0 36px;
 }
 
-/* 상세 화면 위에 한 장의 SVG를 두고, 옷 쪽 끝은 사진 뒤로 보냅니다. */
-.detail-page .detail-cord {
-   position: absolute;
-   inset: 0;
-   width: 100%;
-   height: 100%;
-   overflow: visible;
-   pointer-events: none;
-   z-index: 0;
-   filter: drop-shadow(0 1px 1px #281908bd);
-}
-
 .detail-page .care-label {
    position: relative;
+   z-index: 2;
 }
 
 .detail-page .photo-side {
@@ -289,6 +278,8 @@
    라벨 구멍: 가운데 위쪽의 동그라미. 끈이 여기로 이어져요 */
 .detail-page .hole {
    position: absolute;
+   z-index: 2;
+   pointer-events: none;
    top: 17px;
    left: 50%;
    width: 20px;

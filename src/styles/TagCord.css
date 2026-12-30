@@ -1,0 +1,16 @@
+/* 끈 본체(0) → 옷(1) → 종이 택(2) → 구멍에 걸린 부분(3) */
+.tag-cord, .detail-cord, .cord-tip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #281908bd);
+}
+
+.cord-tip {
+  z-index: 3;
+  clip-path: inset(50%);
+}

@@ -20,7 +20,6 @@ export default function CareLabel({ item, closet, entering, onBack }) {
     <section className="care-label" aria-label="케어라벨">
       <div className="label-body">
         <div className="label-heading">
-          <span className="hole" aria-hidden="true" />
           <div className="label-top">
             <span className="crumb">YERI <i>/</i> CARE LABEL</span>
             <ProtectButton item={item} locked={locked} onToggle={toggleProtection} />
@@ -69,6 +68,7 @@ export default function CareLabel({ item, closet, entering, onBack }) {
           </div>
         </div>
       </div>
+      <span className="hole" aria-hidden="true" />
     </section>
   )
 }
