@@ -388,6 +388,57 @@
 .header-closet button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 @media (max-width: 768px) { .header-closet { gap: 8px; font-size: 12px; } }
 
+/* 안내가 열려 있어도 아래의 옷과 복원 메뉴를 바로 누를 수 있어요. */
+.excluded-menu { position: relative; }
+.excluded-notice {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #fbfaf5;
+    color: #14263b;
+    box-shadow: 0 6px 24px #010f2059;
+    font-size: 14px;
+    font-weight: 550;
+    line-height: 1.4;
+    pointer-events: none;
+    animation: excluded-notice 2.4s ease both;
+}
+.excluded-notice::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    background: inherit;
+    transform: rotate(45deg);
+}
+.excluded-notice svg {
+    flex: none;
+    padding: 3px;
+    border-radius: 50%;
+    background: #167467;
+    color: white;
+}
+.excluded-notice strong { color: #12685c; }
+
+@keyframes excluded-notice {
+    0%, 100% { opacity: 0; transform: translateY(var(--notice-shift, -5px)); }
+    8%, 90% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .excluded-notice { --notice-shift: 0; }
+}
+@media (max-width: 600px) {
+    .excluded-notice { font-size: 13px; padding: 10px 12px; }
+}
+
 @media (min-width: 821px) {
     .header:has(.header-closet) { padding-bottom: 8px; }
 }

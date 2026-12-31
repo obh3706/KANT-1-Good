@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
+import { Check } from "lucide-react";
 import "../styles/Header.css";
 import 소리파일 from "../assets/audio/audio.mp3";
 
@@ -80,12 +81,23 @@ export default function Header({ isMain, listMenu, onHomeClick }) {
           <div className="header-closet">
             <span>남은 옷 <b className="mint">{menu.remainingCount}벌</b></span>
             <i className="sep" aria-hidden="true" />
-            <button type="button" onClick={menu.open} aria-haspopup="dialog">
-              제외한 옷 <b>{menu.count}벌</b>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
+            <div className="excluded-menu">
+              <button type="button" onClick={menu.open} aria-haspopup="dialog">
+                제외한 옷 <b>{menu.count}벌</b>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div role="status" aria-atomic="true">
+                {/* 연달아 덜어내면 마지막 옷을 기준으로 표시 시간을 다시 시작해요. */}
+                {menu.removedId != null && (
+                  <span className="excluded-notice" key={menu.removedId} onAnimationEnd={menu.dismissNotice}>
+                    <Check size={19} strokeWidth={3} aria-hidden="true" />
+                    <span><strong>‘제외한 옷’</strong>으로 옮겼어요</span>
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         )}
 

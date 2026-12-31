@@ -21,12 +21,15 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
   const [query] = useState(initialQuery)
   const [showPrice, setShowPrice] = useState(false)
   const [restoreOpen, setRestoreOpen] = useState(false) // 수정됨: 복원 팝업이 열렸는지
+  const [removedId, setRemovedId] = useState(null)
 
   const excluded = items.filter(item => !remaining.includes(item))
   const matches = item => item.name.includes(query.trim())
 
   function removeItem(id) {
+    if (locked.includes(id) || !remaining.some(item => item.id === id)) return
     setRemaining(prev => prev.filter(item => item.id !== id))
+    setRemovedId(id)
     if (id === detailId) setDetail(null)
   }
   function toggleLock(id) {
@@ -41,10 +44,12 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
 
   // 수정됨: "제외한 옷" 팝업을 엽니다.
   function openDrawer() {
+    setRemovedId(null)
     setRestoreOpen(true)
   }
 
   function openDetail(id, button) {
+    setRemovedId(null)
     returnScroll.current = window.scrollY
     setOrigin(readProductPosition(button))
     setDetail({ id, steps: 0 })
@@ -136,12 +141,14 @@ export default function ListPage({ initialQuery = '', onDetailChange, onListMenu
       count: excluded.length,
       remainingCount: visibleCount, // 수정됨: 화면에 보이는 옷 개수
       open: openDrawer,
+      removedId,
+      dismissNotice: () => setRemovedId(null),
       onBack: isDetail ? backToList : undefined,
       oceanOffset: offset,
       returnDuration: returning?.duration,
     })
     return () => onListMenuChange?.(null)
-  }, [excluded.length, visibleCount, isDetail, offset, returning, onListMenuChange])
+  }, [excluded.length, visibleCount, removedId, isDetail, offset, returning, onListMenuChange])
 
   return (
     <>
