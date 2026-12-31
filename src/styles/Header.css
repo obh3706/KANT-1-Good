@@ -391,10 +391,11 @@
 /* 안내가 열려 있어도 아래의 옷과 복원 메뉴를 바로 누를 수 있어요. */
 .excluded-menu { position: relative; }
 .excluded-notice {
+    --arrow-x: 50%;
     position: absolute;
     top: calc(100% + 4px);
     left: 50%;
-    translate: -50% 0;
+    translate: calc(-1 * var(--arrow-x)) 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -413,7 +414,7 @@
     content: '';
     position: absolute;
     top: -5px;
-    left: calc(50% - 5px);
+    left: calc(var(--arrow-x) - 5px);
     width: 10px;
     height: 10px;
     background: inherit;
@@ -437,6 +438,10 @@
 }
 @media (max-width: 600px) {
     .excluded-notice { font-size: 13px; padding: 10px 12px; }
+}
+/* 좁은 화면에서는 화살표만 메뉴 중앙에 두고 안내 문구를 오른쪽으로 옮겨요. */
+@media (max-width: 359px) {
+    .excluded-notice { --arrow-x: 35%; font-size: 12px; padding: 10px 8px; gap: 5px; }
 }
 
 @media (min-width: 821px) {
