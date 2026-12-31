@@ -390,14 +390,21 @@
 
 /* 안내가 열려 있어도 아래의 옷과 복원 메뉴를 바로 누를 수 있어요. */
 .excluded-menu { position: relative; }
+.excluded-notice,
+.excluded-toast {
+    display: flex;
+    align-items: center;
+    left: 50%;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: excluded-notice 2.4s ease both;
+}
 .excluded-notice {
     --arrow-x: 50%;
     position: absolute;
     top: calc(100% + 4px);
-    left: 50%;
     translate: calc(-1 * var(--arrow-x)) 0;
-    display: flex;
-    align-items: center;
     gap: 8px;
     padding: 12px 16px;
     border-radius: 14px;
@@ -406,9 +413,6 @@
     box-shadow: 0 6px 24px #010f2059;
     font-size: 14px;
     font-weight: 550;
-    line-height: 1.4;
-    pointer-events: none;
-    animation: excluded-notice 2.4s ease both;
 }
 .excluded-notice::before {
     content: '';
@@ -420,7 +424,8 @@
     background: inherit;
     transform: rotate(45deg);
 }
-.excluded-notice svg {
+.excluded-notice svg,
+.excluded-toast svg {
     flex: none;
     padding: 3px;
     border-radius: 50%;
@@ -429,12 +434,36 @@
 }
 .excluded-notice strong { color: #12685c; }
 
+.excluded-toast {
+    --notice-shift: 12px;
+    position: fixed;
+    z-index: 11;
+    bottom: calc(clamp(24px, 10dvh, 120px) + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    gap: 10px;
+    padding: 14px 22px;
+    border: 1px solid #8fe3d666;
+    border-radius: 999px;
+    background: #09243d;
+    box-shadow: 0 6px 24px #010f2070;
+    color: white;
+    font-size: clamp(15px, 1.2vw, 18px);
+    font-weight: 600;
+}
+.excluded-toast svg {
+    width: 22px;
+    height: 22px;
+    background: #8fe3d6;
+    color: #09243d;
+}
+.excluded-toast strong { color: #8fe3d6; }
+
 @keyframes excluded-notice {
     0%, 100% { opacity: 0; transform: translateY(var(--notice-shift, -5px)); }
     8%, 90% { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .excluded-notice { --notice-shift: 0; }
+    .excluded-notice, .excluded-toast { --notice-shift: 0; }
 }
 @media (max-width: 600px) {
     .excluded-notice { font-size: 13px; padding: 10px 12px; }

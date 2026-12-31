@@ -1,8 +1,29 @@
 import { useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import "../styles/Header.css";
 import 소리파일 from "../assets/audio/audio.mp3";
+
+function ExcludedNotice({ onDismiss }) {
+  const message = (
+    <>
+      <Check size={19} strokeWidth={3} aria-hidden="true" />
+      <span><strong>‘제외한 옷’</strong>으로 옮겼어요</span>
+    </>
+  );
+
+  return (
+    <>
+      <span className="excluded-notice" onAnimationEnd={onDismiss}>{message}</span>
+      {/* 모바일 헤더의 배경 블러와 무관하게 화면 하단에 고정하고, 안내는 한 번만 읽어요. */}
+      {createPortal(
+        <span className="excluded-toast" aria-hidden="true">{message}</span>,
+        document.body
+      )}
+    </>
+  );
+}
 
 export default function Header({ isMain, listMenu, onHomeClick }) {
   const menu = isMain ? null : listMenu;
@@ -91,10 +112,7 @@ export default function Header({ isMain, listMenu, onHomeClick }) {
               <div role="status" aria-atomic="true">
                 {/* 연달아 덜어내면 마지막 옷을 기준으로 표시 시간을 다시 시작해요. */}
                 {menu.removedId != null && (
-                  <span className="excluded-notice" key={menu.removedId} onAnimationEnd={menu.dismissNotice}>
-                    <Check size={19} strokeWidth={3} aria-hidden="true" />
-                    <span><strong>‘제외한 옷’</strong>으로 옮겼어요</span>
-                  </span>
+                  <ExcludedNotice key={menu.removedId} onDismiss={menu.dismissNotice} />
                 )}
               </div>
             </div>
