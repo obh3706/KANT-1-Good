@@ -6,12 +6,12 @@
 // 담당   : 이다빈 (팀 일정표 기준)
 // ---------------------------------------------------------
 // 옷깃 위치를 맞춘 한 장을 목록과 상세 화면에서 함께 씁니다.
-import outer1 from '../assets/images/outer1.png'
-import outer2 from '../assets/images/outer2.png'
-import outer3 from '../assets/images/outer3.png'
-import outer4 from '../assets/images/outer4.png'
-import outer5 from '../assets/images/outer5.png'
-import outer6 from '../assets/images/outer6.png'
+import outer1 from '../assets/images/outer1.webp'
+import outer2 from '../assets/images/outer2.webp'
+import outer3 from '../assets/images/outer3.webp'
+import outer4 from '../assets/images/outer4.webp'
+import outer5 from '../assets/images/outer5.webp'
+import outer6 from '../assets/images/outer6.webp'
 
 // 패딩 6벌 데이터 (상품, 가격, 리뷰는 모두 예시)
 // history: 7월~12월 월별 가격

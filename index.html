@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 이 HTML을 공유하는 목록, 검색, 404에서는 고래를 우선 요청하지 않습니다. -->
+    <template id="home-preload">
+      <link rel="preload" as="image" type="image/webp" href="/src/assets/images/ocean.webp" fetchpriority="high" />
+    </template>
+    <script>
+      if (location.pathname === '/') {
+        document.head.append(document.getElementById('home-preload').content)
+      }
+    </script>
     <title>kant-1-good</title>
   </head>
   <body>

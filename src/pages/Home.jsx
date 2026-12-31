@@ -8,10 +8,11 @@ export default function Home({ onListClick, onSearch }) {
     // 검색어 저장 및 변경
     const [검색어, 검색어변경] = useState("");
 
-    // 수정됨: 옷 사진을 미리 불러와서, 넘어갈 때 버벅이지 않게 해요
+    // 첫 화면의 배경을 우선하고, 목록으로 넘어갈 때 쓸 사진도 미리 준비합니다.
     useEffect(() => {
         items.forEach((item) => {
             const 사진 = new Image();
+            사진.fetchPriority = "low";
             사진.src = item.image;
             사진.decode().catch(() => {});
         });

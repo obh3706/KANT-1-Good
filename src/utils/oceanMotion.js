@@ -40,7 +40,8 @@ function createSunlight(canvas, random) {
   const ctx = canvas.getContext('2d', { alpha: false })
   const image = ctx.createImageData(width, height)
   const pixels = image.data
-  const noise = Float32Array.from({ length: 512 * 512 }, () => random() - 0.5)
+  const noise = new Float32Array(512 * 512)
+  for (let i = 0; i < noise.length; i++) noise[i] = random() - 0.5
 
   function sample(x, y) {
     const i = Math.floor(x)
@@ -93,7 +94,7 @@ function createSunlight(canvas, random) {
     }
   }
 
-  return (t, pan = 0, portrait = 0, slide = 0) => {
+  return (t, pan = 0, portrait = 0, slide = 0, oceanDepth) => {
     for (let i = 0; i < samples; i++) {
       const a = i / scale - 1.15
       const ripple = 0.016 * sin(t * 0.64 + 4 * a) + 0.009 * sin(t * 0.91 - 12 * a) + 0.003 * sin(t * 1.26 + 36 * a)
@@ -102,7 +103,11 @@ function createSunlight(canvas, random) {
       const pulse = 1 + 0.17 * sin(0.95 * t - 26 * a) + 0.085 * cos(0.68 * t + 61 * a)
       spectrum[i] = Math.max(0.02, 0.59 + 0.88 * caustic) ** 2 * pulse * beam[i]
     }
-    for (let row = 0, i = 0; row < height; row++) {
+    // 두 화면 높이의 캔버스가 목록에서는 0.95 화면만큼 올라갑니다.
+    // 경계 보간에 쓸 두 줄을 남기고, 이동 중에는 전체를 갱신합니다.
+    const firstRow = oceanDepth === 1 ? Math.floor(height * .95 / 2) - 2 : 0
+    const endRow = oceanDepth === 0 ? height / 2 + 2 : height
+    for (let row = firstRow, i = firstRow * width; row < endRow; row++) {
       const y = (row + 0.5) / height * 2
       const depth = 0.13 + 0.86 * y
       const bend = 1.086 / depth - 0.62 - portrait * (1 - 0.95 / depth)
@@ -119,7 +124,7 @@ function createSunlight(canvas, random) {
         pixels[i * 4 + 2] = sun
       }
     }
-    ctx.putImageData(image, 0, 0)
+    ctx.putImageData(image, 0, 0, 0, firstRow, width, endRow - firstRow)
   }
 }
 
@@ -210,8 +215,8 @@ export function createOceanMotion(lightCanvas, nearCanvas, farCanvas, sideCanvas
   const near = createShoal(nearCanvas, random, false)
   const far = createShoal(farCanvas, random, true)
   const side = createShoal(sideCanvas, random, true)
-  return (time, showFish, pan, portrait, slide) => {
-    sunlight(time, pan, portrait, slide)
+  return (time, showFish, pan, portrait, slide, oceanDepth) => {
+    sunlight(time, pan, portrait, slide, oceanDepth)
     if (showFish) {
       near(time)
       if (pan < 1) far(time)

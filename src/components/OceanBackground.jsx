@@ -47,7 +47,10 @@ export default function OceanBackground({ isMain, isDetail, offset = 0, returnDu
         scene.current.style.removeProperty('--ocean-offset')
       }
       const slide = reducedMotion.matches ? 0 : pan * camera.current.offset
-      draw.current(elapsed.current, showFish, pan, portrait, slide)
+      // 경로가 먼저 바뀌어도 실제 수심이 목적지에 도달한 뒤에만 그릴 범위를 줄입니다.
+      const depth = parseFloat(style.getPropertyValue('--ocean-depth'))
+      const settled = depth === (isMain ? 0 : 1)
+      draw.current(elapsed.current, showFish, pan, portrait, slide, settled ? depth : undefined)
     }
 
     function tick(now) {
@@ -85,7 +88,7 @@ export default function OceanBackground({ isMain, isDetail, offset = 0, returnDu
       document.removeEventListener('visibilitychange', sync)
       reducedMotion.removeEventListener('change', sync)
     }
-  }, [isDetail])
+  }, [isDetail, isMain])
 
   return (
     <div className="ocean" aria-hidden="true">
