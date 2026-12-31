@@ -31,6 +31,17 @@ function App() {
   const [locked, setLocked] = useState([])
   const closetState = { remaining, setRemaining, locked, setLocked }
 
+  // 검색어를 옮기는 동작은 유지하고 이미지와 링크 등의 기본 드래그를 막습니다.
+  useEffect(() => {
+    function preventDrag(event) {
+      if (event.target instanceof Element && event.target.matches('.search-box input')) return
+      event.preventDefault()
+    }
+
+    document.addEventListener('dragstart', preventDrag)
+    return () => document.removeEventListener('dragstart', preventDrag)
+  }, [])
+
   // 새 화면이 실제로 렌더링된 뒤에 전환을 시작합니다.
   useEffect(() => {
     pageReady.current?.()

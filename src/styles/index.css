@@ -8,6 +8,17 @@
 /* 전체 페이지 공통 폰트 */
 body {
     font-family: "Pretendard Variable", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.search-box input {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+img, a {
+    -webkit-user-drag: none;
 }
 
 /* 버튼과 입력창에도 동일한 폰트 적용 */
